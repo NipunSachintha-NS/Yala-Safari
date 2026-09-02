@@ -5,6 +5,7 @@ import Home from './pages/Home';
 import About from './pages/About';
 import Packages from './pages/Packages';
 import Contact from './pages/Contact';
+import CustomerPortal from './pages/CustomerPortal';
 
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
           <Route path="/about" element={<About/>} />
           <Route path="/packages" element={<Packages />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/booking" element={<CustomerPortal />} />
         </Routes>
       </main>
     </div>
