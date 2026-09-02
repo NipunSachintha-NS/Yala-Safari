@@ -8,6 +8,7 @@ import About from './pages/About';
 import Packages from './pages/Packages';
 import Contact from './pages/Contact';
 import CustomerPortal from './pages/CustomerPortal';
+import WhatsAppButton from './components/WhatsAppButton';
 
 
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <WhatsAppButton />
     </div>
   );
 }
