@@ -6,6 +6,7 @@ import About from './pages/About';
 import Packages from './pages/Packages';
 import Contact from './pages/Contact';
 import CustomerPortal from './pages/CustomerPortal';
+import Footer from './components/Footer';
 
 
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/booking" element={<CustomerPortal />} />
         </Routes>
       </main>
+        <Footer />
     </div>
   );
 }
