@@ -16,7 +16,7 @@ const NavBar = () => {
         <Link to="/" className="flex-shrink-0 flex items-center gap-2">
           <img 
             src="/logo.webp" 
-            alt="Lassa Safari Logo"  
+            alt="Yala Safari Logo"  
             className="h-10 sm:h-12 w-auto object-contain"
             onError={(e) => {
               e.target.style.display = 'none';

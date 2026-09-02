@@ -68,11 +68,10 @@ export default function Home() {
   ];
 
   return (
-    <div className="bg-[#f8fafc] text-primary flex flex-col min-h-screen">
+    <div className="bg-[#f8fafc] text-primary flex flex-col min-h-screen font-poppins">
       
       {/* 1. HERO SECTION */}
       <section className="relative min-h-[85vh] flex items-center justify-center text-white px-4 sm:px-6 lg:px-8 overflow-hidden">
-        {/* Background Image with Dark Forest Overlay */}
         <div 
           className="absolute inset-0 bg-cover bg-center z-0 scale-105 transition-transform duration-1000"
           style={{
@@ -88,25 +87,25 @@ export default function Home() {
             <span>Official Yala National Park Game Drives</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black leading-tight tracking-tight max-w-3xl">
-            Witness the <span className="text-secondary">Wild Spirit</span> of Yala.
+          <h1 className="font-playfair text-4xl sm:text-6xl lg:text-7xl font-black leading-tight tracking-tight max-w-3xl">
+            Witness the <span className="text-secondary italic">Wild Spirit</span> of Yala.
           </h1>
 
-          <p className="mt-6 text-base sm:text-lg text-slate-200 max-w-2xl font-normal leading-relaxed">
+          <p className="mt-6 text-sm sm:text-base text-slate-200 max-w-2xl font-light leading-relaxed">
             Experience world-class wildlife safaris guided by certified naturalists. Track the highest density of wild leopards, majestic Sri Lankan elephants, and exotic tropical birds in tailor-made 4x4 safari vehicles.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-4 items-center">
             <Link
               to="/booking"
-              className="px-8 py-4 rounded-xl text-white font-bold bg-secondary hover:bg-white hover:text-primary shadow-lg shadow-secondary/25 transition-all text-sm uppercase tracking-wider flex items-center gap-2"
+              className="px-8 py-4 rounded-xl text-white font-bold bg-secondary hover:bg-white hover:text-primary shadow-lg shadow-secondary/25 transition-all text-xs uppercase tracking-wider flex items-center gap-2"
             >
               <span>Book Your Safari</span>
               <ChevronRight className="w-4 h-4" />
             </Link>
             <a
               href="tel:+94771234567"
-              className="px-6 py-4 rounded-xl text-white font-bold bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-all text-sm flex items-center gap-2"
+              className="px-6 py-4 rounded-xl text-white font-bold bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-all text-xs flex items-center gap-2"
             >
               <PhoneCall className="w-4 h-4 text-secondary" />
               <span>+94 77 123 4567</span>
@@ -115,29 +114,29 @@ export default function Home() {
 
           <div className="mt-12 grid grid-cols-2 sm:grid-cols-3 gap-6 pt-8 border-t border-white/15 max-w-2xl">
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-secondary">#1</p>
-              <p className="text-xs text-slate-300 mt-0.5">Leopard Density in World</p>
+              <p className="font-playfair text-2xl sm:text-3xl font-black text-secondary">#1</p>
+              <p className="text-xs text-slate-300 mt-0.5 font-medium">Leopard Density in World</p>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-secondary">100%</p>
-              <p className="text-xs text-slate-300 mt-0.5">Certified 4x4 Fleet</p>
+              <p className="font-playfair text-2xl sm:text-3xl font-black text-secondary">100%</p>
+              <p className="text-xs text-slate-300 mt-0.5 font-medium">Certified 4x4 Fleet</p>
             </div>
             <div>
-              <p className="text-2xl sm:text-3xl font-black text-secondary">15+ Yrs</p>
-              <p className="text-xs text-slate-300 mt-0.5">Field Tracking Expertise</p>
+              <p className="font-playfair text-2xl sm:text-3xl font-black text-secondary">15+ Yrs</p>
+              <p className="text-xs text-slate-300 mt-0.5 font-medium">Field Tracking Expertise</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. WHY CHOOSE LASSA SAFARI */}
+      {/* 2. WHY CHOOSE US */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <span className="text-xs font-black uppercase tracking-widest text-secondary">Why Choose Us</span>
-          <h2 className="text-3xl sm:text-4xl font-black text-primary mt-2">
+          <h2 className="font-playfair text-3xl sm:text-4xl font-bold text-primary mt-2">
             The Gold Standard in Yala Wilderness Expeditions
           </h2>
-          <p className="text-slate-600 text-sm mt-3">
+          <p className="text-slate-600 text-xs sm:text-sm mt-3 font-normal">
             Every game drive is coordinated to give you the highest viewing probability while respecting park conservation regulations.
           </p>
         </div>
@@ -147,8 +146,8 @@ export default function Home() {
             <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary mb-6">
               <Award className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-primary mb-2">Expert Native Trackers</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <h3 className="font-playfair text-lg font-bold text-primary mb-2">Expert Native Trackers</h3>
+            <p className="text-xs text-slate-600 leading-relaxed font-normal">
               Our drivers have over a decade of experience tracking leopard pugmarks, animal alarm calls, and seasonal waterhole migration routes.
             </p>
           </div>
@@ -157,8 +156,8 @@ export default function Home() {
             <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary mb-6">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-primary mb-2">Safety & Modified Jeeps</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <h3 className="font-playfair text-lg font-bold text-primary mb-2">Safety & Modified Jeeps</h3>
+            <p className="text-xs text-slate-600 leading-relaxed font-normal">
               Customized suspensions, front-facing elevated tiered seats, safety belts, and complete rollover protection for all family members.
             </p>
           </div>
@@ -167,21 +166,21 @@ export default function Home() {
             <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary mb-6">
               <MapPin className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-primary mb-2">Hotel Pickup & Gate Entry</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <h3 className="font-playfair text-lg font-bold text-primary mb-2">Hotel Pickup & Gate Entry</h3>
+            <p className="text-xs text-slate-600 leading-relaxed font-normal">
               Complimentary pickup from hotels in Yala, Tissamaharama, and Kirinda with advance entry ticket booking to skip gate queues.
             </p>
           </div>
         </div>
       </section>
 
-      {/* 3. JEEP FLEET SHOWCASE */}
+      {/* 3. FLEET SHOWCASE */}
       <section className="py-20 bg-slate-100 border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-12">
             <div>
               <span className="text-xs font-black uppercase tracking-widest text-secondary">Our Fleet</span>
-              <h2 className="text-3xl font-black text-primary mt-1">Built for the Wild Terrain</h2>
+              <h2 className="font-playfair text-3xl font-bold text-primary mt-1">Built for the Wild Terrain</h2>
               <p className="text-xs text-slate-600 mt-1">Clean, high-visibility 4x4 jeeps prepared daily for game tracking.</p>
             </div>
             <Link
@@ -208,7 +207,7 @@ export default function Home() {
                 </div>
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-primary">{item.title}</h3>
+                    <h3 className="font-playfair text-base font-bold text-primary">{item.title}</h3>
                     <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1 mb-3">
                       <Users className="w-3.5 h-3.5 text-secondary" />
                       <span>{item.capacity}</span>
@@ -233,11 +232,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. GUEST REVIEWS / TESTIMONIALS */}
+      {/* 4. REVIEWS */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-xl mx-auto mb-16">
           <span className="text-xs font-black uppercase tracking-widest text-secondary">Testimonials</span>
-          <h2 className="text-3xl font-black text-primary mt-2">Stories from the Wilderness</h2>
+          <h2 className="font-playfair text-3xl font-bold text-primary mt-2">Stories from the Wilderness</h2>
           <p className="text-xs text-slate-600 mt-2">Verified reviews from travelers across the globe.</p>
         </div>
 
@@ -256,7 +255,7 @@ export default function Home() {
               </div>
               <div className="pt-4 border-t border-slate-100 flex justify-between items-end">
                 <div>
-                  <h4 className="text-xs font-bold text-primary">{t.name}</h4>
+                  <h4 className="font-playfair text-xs font-bold text-primary">{t.name}</h4>
                   <p className="text-[11px] text-slate-500">{t.country}</p>
                 </div>
                 <span className="text-[10px] text-slate-400 font-semibold">{t.date}</span>
@@ -270,7 +269,7 @@ export default function Home() {
       <footer className="bg-primary text-slate-300 pt-16 pb-8 border-t border-primary/20 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
           <div>
-            <h3 className="text-xl font-black text-white">LASSA <span className="text-secondary">SAFARI</span></h3>
+            <h3 className="font-playfair text-xl font-black text-white">LASSA <span className="text-secondary italic">SAFARI</span></h3>
             <p className="text-xs text-slate-400 mt-3 leading-relaxed">
               Premier Yala National Park safari operator providing luxury modified jeeps and wildlife excursions since 2011.
             </p>

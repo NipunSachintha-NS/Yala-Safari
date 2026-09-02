@@ -1,7 +1,8 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
-import NavBar from './components/NavBar';
+import NavBar from './components/Navbar';
 import Home from './pages/Home';
+import About from './pages/About';
 
 
 export default function App() {
@@ -11,6 +12,7 @@ export default function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About/>} />
         </Routes>
       </main>
     </div>
