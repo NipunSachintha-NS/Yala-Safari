@@ -8,6 +8,7 @@ import {
   Send, 
   CheckCircle2 
 } from 'lucide-react';
+import { useToast } from '../context/ToastContext';
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
@@ -19,9 +20,12 @@ export default function Contact() {
     message: ''
   });
 
+  const { addToast } = useToast();
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setSubmitted(true);
+    addToast("Inquiry received! We'll reply within 2 hours.", "success");
   };
 
   return (
