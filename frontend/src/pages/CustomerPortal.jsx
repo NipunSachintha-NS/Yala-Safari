@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { getPackages, createBooking } from '../services/api';
 import { Clock, MapPin, CheckCircle, ShieldAlert, ChevronRight, CalendarCheck } from 'lucide-react';
 
 export default function CustomerPortal() {
@@ -18,8 +18,7 @@ export default function CustomerPortal() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Fetch packages from Laravel backend
-    axios.get('http://127.0.0.1:8000/api/packages')
+    getPackages()
       .then((res) => {
         setPackages(res.data.data);
         if (res.data.data.length > 0) {
@@ -27,7 +26,6 @@ export default function CustomerPortal() {
         }
       })
       .catch(() => {
-        // Fallback static data if backend is offline
         setPackages([
           { id: 1, name: 'Morning Leopard Hunt Safari', time_slot: 'Morning', duration_hours: 4, base_price: 25000 },
           { id: 2, name: 'Afternoon Elephant & Sunset Safari', time_slot: 'Afternoon', duration_hours: 3.5, base_price: 24000 },
@@ -42,7 +40,7 @@ export default function CustomerPortal() {
     setLoading(true);
     setError(null);
     try {
-      const res = await axios.post('http://127.0.0.1:8000/api/bookings', {
+      const res = await createBooking({
         ...formData,
         pickup_location: formData.pickup_location || 'Palatupana Gate',
         source: 'Web_Portal'
@@ -84,7 +82,7 @@ export default function CustomerPortal() {
       <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           
-          {/* Left Column: Package Selection & Summary */}
+          {/* Left Column: Package Selection */}
           <div className="lg:col-span-7 space-y-4">
             <h2 className="font-playfair text-2xl font-bold text-primary mb-4">Select Safari Experience</h2>
             
@@ -132,7 +130,7 @@ export default function CustomerPortal() {
             </div>
           </div>
 
-          {/* Right Column: Submission Form */}
+          {/* Right Column: Guest Details Form */}
           <div className="lg:col-span-5 bg-card-white border border-slate-200 p-6 sm:p-8 rounded-2xl shadow-sm">
             <h2 className="font-playfair text-2xl font-bold text-primary mb-6">Guest Details</h2>
 
