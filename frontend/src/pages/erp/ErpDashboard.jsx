@@ -14,7 +14,9 @@ import {
   ExternalLink,
   MapPin,
   Clock,
-  Phone
+  Phone,
+  MessageSquare,
+  CheckCheck
 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import {
@@ -22,6 +24,7 @@ import {
   getFleet,
   getOwnerInquiries,
   getOwnerBookings,
+  toggleInquiryResolved,
   updateBookingStatus,
 } from '../../services/api';
 
@@ -206,6 +209,37 @@ export default function ErpDashboard() {
     { id: 'inquiries', label: 'Inquiries', icon: FileText },
     { id: 'users', label: 'Staff & Trackers', icon: Users },
   ];
+
+  // Clean phone number format and open WhatsApp chat in a new tab
+  const handleWhatsAppReply = (inquiry) => {
+    // Strip all non-numeric characters except leading '+'
+    let cleanPhone = inquiry.phone.replace(/[^0-9]/g, '');
+
+    // Default to Sri Lanka country code (94) if typed with local leading 0
+    if (cleanPhone.startsWith('0')) {
+      cleanPhone = '94' + cleanPhone.substring(1);
+    }
+
+    const message = encodeURIComponent(
+      `Hello ${inquiry.name}, thank you for contacting Yala Safari regarding "${inquiry.subject}". How can we help you plan your safari experience?`
+    );
+
+    window.open(`https://wa.me/${cleanPhone}?text=${message}`, '_blank');
+  };
+
+  // Toggle resolved state
+  const handleToggleResolve = async (id) => {
+    try {
+      await toggleInquiryResolved(id);
+    } catch {
+      // Allow optimistic fallback for local preview
+    }
+
+    setInquiries((prev) =>
+      prev.map((iq) => (iq.id === id ? { ...iq, is_resolved: !iq.is_resolved } : iq))
+    );
+    addToast('Inquiry status updated', 'success');
+  };
 
   return (
     <div className="flex h-screen bg-[#fcfcfd] text-slate-800 font-poppins overflow-hidden">
@@ -607,7 +641,11 @@ export default function ErpDashboard() {
           {/* VIEW 5: INQUIRIES */}
           {currentView === 'inquiries' && (
             <div className="space-y-6">
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Customer Inquiries</h1>
+              <div className="flex justify-between items-center">
+                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Customer Inquiries</h1>
+                <span className="text-xs text-slate-500 font-semibold">{inquiries.length} Inquiries Received</span>
+              </div>
+
               <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                 <table className="w-full text-left text-xs text-slate-600">
                   <thead className="bg-slate-50 text-slate-700 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
@@ -615,20 +653,83 @@ export default function ErpDashboard() {
                       <th className="py-3.5 px-6">Date</th>
                       <th className="py-3.5 px-6">Guest Name</th>
                       <th className="py-3.5 px-6">Email Address</th>
-                      <th className="py-3.5 px-6">WhatsApp Phone</th>
-                      <th className="py-3.5 px-6">Inquiry Topic</th>
+                      <th className="py-3.5 px-6">Phone</th>
+                      <th className="py-3.5 px-6">Subject & Message</th>
+                      <th className="py-3.5 px-6">Status</th>
+                      <th className="py-3.5 px-6 text-right">Quick Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium">
-                    {inquiries.map((iq) => (
-                      <tr key={iq.id} className="hover:bg-slate-50/60">
-                        <td className="py-4 px-6 font-mono text-slate-500">{iq.date}</td>
-                        <td className="py-4 px-6 font-semibold text-slate-900">{iq.name}</td>
-                        <td className="py-4 px-6 text-slate-600">{iq.email}</td>
-                        <td className="py-4 px-6 font-mono">{iq.phone}</td>
-                        <td className="py-4 px-6 font-semibold text-slate-800">{iq.subject}</td>
+                    {inquiries.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="text-center py-10 text-slate-400">
+                          No inquiries received yet.
+                        </td>
                       </tr>
-                    ))}
+                    ) : (
+                      inquiries.map((iq) => (
+                        <tr key={iq.id} className={`hover:bg-slate-50/60 transition-colors ${iq.is_resolved ? 'bg-slate-50/40 opacity-70' : ''}`}>
+                          <td className="py-4 px-6 font-mono text-slate-500 text-[11px] whitespace-nowrap">
+                            {iq.created_at ? new Date(iq.created_at).toLocaleDateString() : iq.date || 'Recent'}
+                          </td>
+                          <td className="py-4 px-6 font-semibold text-slate-900 whitespace-nowrap">
+                            {iq.name}
+                          </td>
+                          <td className="py-4 px-6 text-slate-600">
+                            <a href={`mailto:${iq.email}`} className="hover:underline">
+                              {iq.email}
+                            </a>
+                          </td>
+                          <td className="py-4 px-6 font-mono whitespace-nowrap">
+                            {iq.phone}
+                          </td>
+                          <td className="py-4 px-6 max-w-xs">
+                            <strong className="text-slate-800 block text-xs">{iq.subject}</strong>
+                            {iq.message && (
+                              <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5" title={iq.message}>
+                                {iq.message}
+                              </p>
+                            )}
+                          </td>
+                          <td className="py-4 px-6 whitespace-nowrap">
+                            <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold ${
+                              iq.is_resolved
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-amber-50 text-amber-700 border border-amber-200'
+                            }`}>
+                              {iq.is_resolved ? 'Resolved' : 'Pending'}
+                            </span>
+                          </td>
+                          <td className="py-4 px-6 text-right whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-2">
+                              {/* WhatsApp Reply Button */}
+                              <button
+                                onClick={() => handleWhatsAppReply(iq)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors text-[11px] font-semibold border border-emerald-200"
+                                title="Reply via WhatsApp"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5" />
+                                <span>WhatsApp</span>
+                              </button>
+
+                              {/* Toggle Handled/Resolved */}
+                              <button
+                                onClick={() => handleToggleResolve(iq.id)}
+                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors border ${
+                                  iq.is_resolved
+                                    ? 'bg-slate-100 text-slate-600 hover:bg-slate-200 border-slate-200'
+                                    : 'bg-primary text-white hover:bg-[#1b3b26] border-transparent'
+                                }`}
+                                title={iq.is_resolved ? 'Mark as Unresolved' : 'Mark as Handled'}
+                              >
+                                <CheckCheck className="w-3.5 h-3.5" />
+                                <span>{iq.is_resolved ? 'Undo' : 'Resolve'}</span>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>

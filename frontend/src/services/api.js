@@ -38,3 +38,5 @@ export const createInquiry = (payload) => api.post('/inquiries', payload);
 
 // ERP Inquiries
 export const getOwnerInquiries = () => api.get('/owner/inquiries');
+
+export const toggleInquiryResolved = (id) => api.patch(`/owner/inquiries/${id}/toggle-resolve`);

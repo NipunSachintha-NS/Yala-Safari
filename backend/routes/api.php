@@ -22,6 +22,7 @@ Route::middleware('auth:sanctum')->prefix('owner')->group(function () {
     Route::patch('/bookings/{id}/assign', [OwnerOperationsController::class, 'assignJeep']);
     Route::get('/fleet', [OwnerOperationsController::class, 'getFleet']);
     Route::get('/inquiries', [InquiryController::class, 'index']);
+    Route::patch('/inquiries/{id}/toggle-resolve', [InquiryController::class, 'toggleResolve']);
 });
 
 // Public guest endpoint

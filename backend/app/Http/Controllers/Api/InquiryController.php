@@ -43,4 +43,17 @@ class InquiryController extends Controller
             'data' => $inquiries,
         ]);
     }
+
+    /**
+     * Toggle the resolved state of an inquiry.
+     */
+    public function toggleResolve(Inquiry $inquiry): JsonResponse
+    {
+        $inquiry->update(['is_resolved' => ! $inquiry->is_resolved]);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $inquiry->fresh(),
+        ]);
+    }
 }
