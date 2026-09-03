@@ -20,6 +20,7 @@ import { useToast } from '../../context/ToastContext';
 import {
   assignVehicle,
   getFleet,
+  getOwnerInquiries,
   getOwnerBookings,
   updateBookingStatus,
 } from '../../services/api';
@@ -131,13 +132,15 @@ export default function ErpDashboard() {
 
     const loadOperations = async () => {
       try {
-        const [bookingsResponse, fleetResponse] = await Promise.all([
+        const [bookingsResponse, fleetResponse, inquiriesResponse] = await Promise.all([
           getOwnerBookings(),
           getFleet(),
+          getOwnerInquiries(),
         ]);
 
         const bookingData = bookingsResponse.data?.data;
         const fleetData = fleetResponse.data?.data;
+        const inquiryData = inquiriesResponse.data?.data;
 
         if (Array.isArray(bookingData)) {
           setBookings(bookingData.map((booking) => ({
@@ -164,6 +167,13 @@ export default function ErpDashboard() {
             seats: 6,
             status: jeep.status,
             dwc_permit: 'Valid',
+          })));
+        }
+
+        if (Array.isArray(inquiryData)) {
+          setInquiries(inquiryData.map((inquiry) => ({
+            ...inquiry,
+            date: inquiry.created_at?.slice(0, 10) || '',
           })));
         }
       } catch (error) {

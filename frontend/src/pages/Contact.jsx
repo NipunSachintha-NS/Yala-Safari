@@ -9,6 +9,7 @@ import {
   CheckCircle2 
 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import { createInquiry } from '../services/api';
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
@@ -21,12 +22,35 @@ export default function Contact() {
   });
 
   const { addToast } = useToast();
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    addToast("Inquiry received! We'll reply within 2 hours.", "success");
+    setLoading(true);
+
+    try {
+      await createInquiry({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        subject: formData.subject,
+        message: formData.message,
+      });
+      addToast('Your inquiry has been sent to our Yala Safari dispatch desk!', 'success');
+      setSubmitted(true);
+      setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+    } catch (error) {
+      const validationErrors = error.response?.data?.errors;
+      const message = validationErrors
+        ? Object.values(validationErrors).flat()[0]
+        : error.response?.data?.message || 'Failed to send inquiry. Please check your network or try again.';
+      addToast(message, 'error');
+    } finally {
+      setLoading(false);
+    }
   };
+
+  
 
   return (
     <div className="bg-[#f8fafc] text-primary flex flex-col min-h-screen font-poppins">
@@ -178,6 +202,7 @@ export default function Contact() {
                     <label className="block text-xs font-bold text-slate-700 mb-1.5">Phone / WhatsApp Number</label>
                     <input
                       type="tel"
+                      required
                       placeholder="+94 77 000 0000"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}

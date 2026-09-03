@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\OwnerAuthController;
 use App\Http\Controllers\Api\OwnerOperationsController;
 use App\Http\Controllers\Api\PackageController;
+use App\Http\Controllers\Api\InquiryController;
 
 Route::get('/packages', [PackageController::class, 'index']);
 Route::post('/bookings', [BookingController::class, 'store']);
@@ -20,4 +21,8 @@ Route::middleware('auth:sanctum')->prefix('owner')->group(function () {
     Route::patch('/bookings/{id}/status', [OwnerOperationsController::class, 'updateStatus']);
     Route::patch('/bookings/{id}/assign', [OwnerOperationsController::class, 'assignJeep']);
     Route::get('/fleet', [OwnerOperationsController::class, 'getFleet']);
+    Route::get('/inquiries', [InquiryController::class, 'index']);
 });
+
+// Public guest endpoint
+Route::post('/inquiries', [InquiryController::class, 'store']);

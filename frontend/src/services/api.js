@@ -32,3 +32,9 @@ export const assignVehicle = (id, vehicle_id) => api.patch(`/owner/bookings/${id
 export const getFleet = () => api.get('/owner/fleet');
 
 export default api;
+
+// Customer Inquiries
+export const createInquiry = (payload) => api.post('/inquiries', payload);
+
+// ERP Inquiries
+export const getOwnerInquiries = () => api.get('/owner/inquiries');
