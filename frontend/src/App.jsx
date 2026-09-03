@@ -12,18 +12,18 @@ import Packages from './pages/Packages';
 import Contact from './pages/Contact';
 import CustomerPortal from './pages/CustomerPortal';
 
-
 // ERP Suite Pages
 import ErpLogin from './pages/erp/ErpLogin';
+import ErpDashboard from './pages/erp/ErpDashboard';
 
 export default function App() {
   const location = useLocation();
-  const isLoginPage = location.pathname === '/erp/login';
+  const isErpRoute = location.pathname.startsWith('/erp') || location.pathname.startsWith('/owner');
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-primary flex flex-col font-poppins relative">
-      {!isLoginPage && <ScrollToTop />}
-      {!isLoginPage && <NavBar />}
+      {!isErpRoute && <ScrollToTop />}
+      {!isErpRoute && <NavBar />}
       
       <main className="flex-1 flex flex-col">
         <Routes>
@@ -37,16 +37,18 @@ export default function App() {
           {/* ERP Operations Suite */}
           <Route path="/erp" element={<Navigate to="/erp/login" replace />} />
           <Route path="/erp/login" element={<ErpLogin />} />
-    
+          <Route path="/erp/login/dashboard" element={<Navigate to="/erp/dashboard" replace />} />
+          <Route path="/erp/dashboard" element={<ErpDashboard />} />
 
           {/* Legacy fallback */}
           <Route path="/owner" element={<Navigate to="/erp/login" replace />} />
 
+  
         </Routes>
       </main>
 
-      {!isLoginPage && <Footer />}
-      {!isLoginPage && <WhatsAppButton />}
+      {!isErpRoute && <Footer />}
+      {!isErpRoute && <WhatsAppButton />}
     </div>
   );
 }

@@ -1,0 +1,599 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { 
+  LayoutDashboard, 
+  Users, 
+  FileText, 
+  Compass, 
+  CalendarCheck, 
+  Truck, 
+  Sun, 
+  LogOut, 
+  PanelLeft, 
+  UserCheck, 
+  ExternalLink,
+  MapPin,
+  Clock,
+  Phone
+} from 'lucide-react';
+import { useToast } from '../../context/ToastContext';
+
+export default function ErpDashboard() {
+  const navigate = useNavigate();
+  const { addToast } = useToast();
+
+  const [currentView, setCurrentView] = useState('dashboard');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  // 1. Operational Safari Packages
+  const [packages, setPackages] = useState([
+    { 
+      id: 1, 
+      name: "Morning Leopard Hunt Safari", 
+      time_slot: "Morning (06:00 AM - 10:00 AM)", 
+      gate: "Palatupana (Block 1)", 
+      price: 25000, 
+      jeep_type: "Modified 4x4 Toyota Hilux" 
+    },
+    { 
+      id: 2, 
+      name: "Afternoon Elephant & Sunset Safari", 
+      time_slot: "Afternoon (02:30 PM - 06:00 PM)", 
+      gate: "Katagamuwa Gate", 
+      price: 24000, 
+      jeep_type: "Custom Open-Roof Cruiser" 
+    },
+    { 
+      id: 3, 
+      name: "Full-Day Deep Wilderness Expedition", 
+      time_slot: "Full-Day (06:00 AM - 06:00 PM)", 
+      gate: "Palatupana & Block 2", 
+      price: 45000, 
+      jeep_type: "Heavy Duty Land Cruiser" 
+    }
+  ]);
+
+  // 2. Active 4x4 Safari Fleet
+  const [fleet, setFleet] = useState([
+    { id: 1, plate: "SP WP-4589", model: "Toyota Hilux Spec A", driver: "Kasun Perera", seats: 6, status: "Active", dwc_permit: "Valid 2026" },
+    { id: 2, plate: "SP WP-7812", model: "Land Cruiser Hardtop", driver: "Nuwan Bandara", seats: 6, status: "Active", dwc_permit: "Valid 2026" },
+    { id: 3, plate: "SP WP-9021", model: "Safari Cruiser Open-Roof", driver: "Dilantha Kumara", seats: 6, status: "Maintenance", dwc_permit: "Inspection Due" }
+  ]);
+
+  // 3. Live Customer Bookings
+  const [bookings, setBookings] = useState([
+    { 
+      id: 1, 
+      ref: "LYS-2026-9041", 
+      customer: "Marcus Vance", 
+      phone: "+44 7700 900123", 
+      date: "2026-09-05", 
+      time_slot: "Morning (06:00 AM)", 
+      package: "Morning Leopard Hunt", 
+      pickup: "Jetwing Yala", 
+      guests: 3, 
+      vehicle_id: 1,
+      status: "Confirmed" 
+    },
+    { 
+      id: 2, 
+      ref: "LYS-2026-9042", 
+      customer: "Elena Rostova", 
+      phone: "+49 151 23456789", 
+      date: "2026-09-06", 
+      time_slot: "Afternoon (02:30 PM)", 
+      package: "Afternoon Elephant Safari", 
+      pickup: "Cinnamon Wild Yala", 
+      guests: 2, 
+      vehicle_id: null,
+      status: "Pending" 
+    },
+    { 
+      id: 3, 
+      ref: "LYS-2026-9043", 
+      customer: "Kenji Sato", 
+      phone: "+81 90 1234 5678", 
+      date: "2026-09-07", 
+      time_slot: "Full-Day (06:00 AM)", 
+      package: "Full-Day Expedition", 
+      pickup: "Palatupana Gate Meeting", 
+      guests: 4, 
+      vehicle_id: 2,
+      status: "Confirmed" 
+    }
+  ]);
+
+  // 4. Guest Pre-Booking Inquiries
+  const [inquiries, setInquiries] = useState([
+    { id: 1, date: "2026-09-02", name: "Sarah Jenkins", email: "sarah.j@travel.uk", phone: "+44 7911 123456", subject: "Camera Sandbag Mounts & DWC Permits" },
+    { id: 2, date: "2026-09-03", name: "David Meier", email: "meier.d@web.de", phone: "+49 170 9876543", subject: "Pick up from Tangalle Resort surcharge" }
+  ]);
+
+  // 5. Authorized Dispatch Staff & Trackers
+  const [trackers, setTrackers] = useState([
+    { id: 1, name: "Nalin Wickramasinghe", email: "admin@lassayala.com", role: "Owner & Dispatcher", phone: "+94 77 123 4567", status: "Active" },
+    { id: 2, name: "Kasun Perera", email: "kasun@lassayala.com", role: "Lead Leopard Naturalist", phone: "+94 77 458 9012", status: "On Safari" },
+    { id: 3, name: "Nuwan Bandara", email: "nuwan@lassayala.com", role: "Senior Wildlife Tracker", phone: "+94 77 341 5567", status: "On Safari" }
+  ]);
+
+  useEffect(() => {
+    const token = localStorage.getItem('owner_token');
+    if (!token) {
+      navigate('/erp/login', { replace: true });
+    }
+  }, [navigate]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('owner_token');
+    addToast('Logged out of Lassa Operations Terminal', 'info');
+    navigate('/erp/login');
+  };
+
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'bookings', label: 'Bookings', icon: CalendarCheck },
+    { id: 'fleet', label: 'Safari Fleet', icon: Truck },
+    { id: 'packages', label: 'Packages', icon: Compass },
+    { id: 'inquiries', label: 'Inquiries', icon: FileText },
+    { id: 'users', label: 'Staff & Trackers', icon: Users },
+  ];
+
+  return (
+    <div className="flex h-screen bg-[#fcfcfd] text-slate-800 font-poppins overflow-hidden">
+      
+      {/* 1. SIDEBAR */}
+      <aside 
+        className={`${
+          sidebarOpen ? 'w-64' : 'w-20'
+        } bg-white border-r border-slate-200 transition-all duration-300 flex flex-col justify-between select-none z-30 flex-shrink-0`}
+      >
+        <div>
+          {/* Brand Logo Header */}
+          <div className="p-5 flex items-center gap-3 border-b border-slate-100">
+            <img
+              src="https://images.unsplash.com/photo-1575550959106-5a7defe28b56?auto=format&fit=crop&w=120&q=80"
+              alt="Yala Leopard"
+              className="w-10 h-10 rounded-xl object-cover shadow-sm flex-shrink-0"
+            />
+            {sidebarOpen && (
+              <div className="overflow-hidden leading-tight">
+                <h2 className="font-bold text-sm text-slate-900 truncate">Lassa Yala ERP</h2>
+                <span className="text-[11px] text-slate-400">Operations Desk</span>
+              </div>
+            )}
+          </div>
+
+          {/* Nav List */}
+          <div className="p-3">
+            {sidebarOpen && (
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-3 mb-2">
+                Main Menu
+              </p>
+            )}
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentView === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setCurrentView(item.id)}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                      isActive 
+                        ? 'text-slate-900 bg-slate-100 font-bold' 
+                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-slate-900' : 'text-slate-500'}`} />
+                    {sidebarOpen && <span>{item.label}</span>}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+
+        {/* Sidebar Footer */}
+        <div className="p-4 border-t border-slate-100 text-xs text-slate-500 space-y-3">
+          {sidebarOpen ? (
+            <>
+              <div className="flex items-center justify-between px-2 text-xs">
+                <span>Theme</span>
+                <button className="p-1 text-slate-500 hover:text-slate-900 transition-colors">
+                  <Sun className="w-4 h-4" />
+                </button>
+              </div>
+
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center gap-2.5 px-2 py-1.5 text-xs text-slate-600 hover:text-red-600 transition-colors font-medium"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Logout</span>
+              </button>
+
+              <div className="px-2 pt-1 border-t border-slate-100 text-[11px] text-slate-400 truncate font-mono">
+                admin@lassayala.com
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-col items-center gap-4">
+              <button onClick={handleLogout} title="Logout" className="text-slate-500 hover:text-red-600">
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      {/* 2. MAIN WORKSPACE */}
+      <div className="flex-1 flex flex-col h-full overflow-y-auto">
+        
+        {/* Top Header */}
+        <header className="px-8 py-5 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="p-1.5 rounded-lg border border-slate-200 hover:bg-white text-slate-600 transition-colors"
+              title="Toggle Sidebar"
+            >
+              <PanelLeft className="w-4 h-4" />
+            </button>
+            <a 
+              href="/" 
+              target="_blank" 
+              rel="noreferrer" 
+              className="text-xs text-slate-400 hover:text-slate-700 flex items-center gap-1 font-medium transition-colors"
+            >
+              <span>View Customer Portal</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </header>
+
+        {/* Content Views */}
+        <main className="px-8 pb-12">
+          
+          {/* VIEW 1: DASHBOARD OVERVIEW */}
+          {currentView === 'dashboard' && (
+            <div className="space-y-8">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
+
+              {/* Exact 4 Cards from Reference */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                
+                {/* Total Inquiries */}
+                <div 
+                  onClick={() => setCurrentView('inquiries')}
+                  className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm hover:shadow transition-all cursor-pointer flex flex-col justify-between min-h-[140px]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-600">Total Inquiries</span>
+                    <FileText className="w-4 h-4 text-slate-400" />
+                  </div>
+                  <p className="text-3xl font-black text-slate-900 mt-4">{inquiries.length}</p>
+                </div>
+
+                {/* Total Packages */}
+                <div 
+                  onClick={() => setCurrentView('packages')}
+                  className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm hover:shadow transition-all cursor-pointer flex flex-col justify-between min-h-[140px]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-600">Total Packages</span>
+                    <Compass className="w-4 h-4 text-slate-400" />
+                  </div>
+                  <p className="text-3xl font-black text-slate-900 mt-4">{packages.length}</p>
+                </div>
+
+                {/* Total Bookings */}
+                <div 
+                  onClick={() => setCurrentView('bookings')}
+                  className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm hover:shadow transition-all cursor-pointer flex flex-col justify-between min-h-[140px]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-600">Total Bookings</span>
+                    <CalendarCheck className="w-4 h-4 text-slate-400" />
+                  </div>
+                  <p className="text-3xl font-black text-slate-900 mt-4">{bookings.length}</p>
+                </div>
+
+                {/* Admin Users */}
+                <div 
+                  onClick={() => setCurrentView('users')}
+                  className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm hover:shadow transition-all cursor-pointer flex flex-col justify-between min-h-[140px]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-600">Admin Users</span>
+                    <UserCheck className="w-4 h-4 text-slate-400" />
+                  </div>
+                  <p className="text-3xl font-black text-slate-900 mt-4">{trackers.length}</p>
+                </div>
+
+              </div>
+
+              {/* Quick Game Drive Dispatch Table */}
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900">Upcoming Game Drives</h2>
+                    <span className="text-xs text-slate-400">Assigned 4x4 vehicles & Palatupana gate schedules</span>
+                  </div>
+                  <button 
+                    onClick={() => setCurrentView('bookings')}
+                    className="text-xs font-semibold text-slate-600 hover:text-slate-900"
+                  >
+                    Open Dispatch Desk &rarr;
+                  </button>
+                </div>
+                
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs text-slate-600">
+                    <thead className="bg-slate-50 text-slate-700 font-bold uppercase text-[10px] tracking-wider">
+                      <tr>
+                        <th className="py-3 px-4">Ref</th>
+                        <th className="py-3 px-4">Guest</th>
+                        <th className="py-3 px-4">Date & Slot</th>
+                        <th className="py-3 px-4">Package</th>
+                        <th className="py-3 px-4">Assigned Jeep</th>
+                        <th className="py-3 px-4">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 font-medium">
+                      {bookings.map((b) => {
+                        const assignedJeep = fleet.find((f) => f.id === b.vehicle_id);
+                        return (
+                          <tr key={b.id} className="hover:bg-slate-50/60">
+                            <td className="py-3 px-4 font-mono font-bold text-slate-900">{b.ref}</td>
+                            <td className="py-3 px-4">{b.customer}</td>
+                            <td className="py-3 px-4">{b.date} ({b.time_slot.split(' ')[0]})</td>
+                            <td className="py-3 px-4">{b.package}</td>
+                            <td className="py-3 px-4 font-mono text-[11px]">
+                              {assignedJeep ? `${assignedJeep.plate} (${assignedJeep.driver})` : <span className="text-amber-600 font-bold">Unassigned</span>}
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
+                                b.status === 'Confirmed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                              }`}>
+                                {b.status}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* VIEW 2: BOOKINGS DISPATCH */}
+          {currentView === 'bookings' && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Game Drive Reservations</h1>
+                <span className="text-xs text-slate-500 font-semibold">{bookings.length} Total Bookings</span>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <table className="w-full text-left text-xs text-slate-600">
+                  <thead className="bg-slate-50 text-slate-700 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                    <tr>
+                      <th className="py-3.5 px-6">Reference</th>
+                      <th className="py-3.5 px-6">Guest Contact</th>
+                      <th className="py-3.5 px-6">Safari Date</th>
+                      <th className="py-3.5 px-6">Package & Pickup</th>
+                      <th className="py-3.5 px-6">Assigned Vehicle</th>
+                      <th className="py-3.5 px-6">Status Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium">
+                    {bookings.map((b) => (
+                      <tr key={b.id} className="hover:bg-slate-50/60">
+                        <td className="py-4 px-6 font-mono font-bold text-slate-900">{b.ref}</td>
+                        <td className="py-4 px-6">
+                          <strong className="text-slate-900 block">{b.customer}</strong>
+                          <a href={`tel:${b.phone}`} className="text-amber-600 hover:underline flex items-center gap-1 mt-0.5 font-medium">
+                            <Phone className="w-3 h-3" />
+                            <span>{b.phone}</span>
+                          </a>
+                        </td>
+                        <td className="py-4 px-6">
+                          <span className="font-bold text-slate-900 block">{b.date}</span>
+                          <span className="text-[11px] text-slate-400">{b.time_slot}</span>
+                        </td>
+                        <td className="py-4 px-6">
+                          <span className="text-slate-900 font-semibold block">{b.package}</span>
+                          <span className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                            <MapPin className="w-3 h-3 text-emerald-600" />
+                            {b.pickup} ({b.guests} Guests)
+                          </span>
+                        </td>
+                        <td className="py-4 px-6">
+                          <select
+                            value={b.vehicle_id || ''}
+                            onChange={(e) => {
+                              const vId = Number(e.target.value) || null;
+                              setBookings((prev) =>
+                                prev.map((item) => (item.id === b.id ? { ...item, vehicle_id: vId } : item))
+                              );
+                              addToast(`Jeep assigned for ${b.ref}`, 'success');
+                            }}
+                            className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-700 focus:outline-none"
+                          >
+                            <option value="">-- Unassigned --</option>
+                            {fleet.map((v) => (
+                              <option key={v.id} value={v.id}>
+                                {v.plate} ({v.driver})
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="py-4 px-6">
+                          <select
+                            value={b.status}
+                            onChange={(e) => {
+                              const newStatus = e.target.value;
+                              setBookings((prev) =>
+                                prev.map((item) => (item.id === b.id ? { ...item, status: newStatus } : item))
+                              );
+                              addToast(`Updated #${b.ref} to ${newStatus}`, 'success');
+                            }}
+                            className={`rounded-lg px-2.5 py-1 text-xs font-bold border focus:outline-none ${
+                              b.status === 'Confirmed'
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                : b.status === 'Pending'
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : 'bg-slate-100 text-slate-800 border-slate-300'
+                            }`}
+                          >
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                          </select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* VIEW 3: SAFARI FLEET */}
+          {currentView === 'fleet' && (
+            <div className="space-y-6">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">4x4 Modified Fleet</h1>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {fleet.map((v) => (
+                  <div key={v.id} className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <div className="flex justify-between items-start mb-3">
+                        <span className="font-mono text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
+                          {v.plate}
+                        </span>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          v.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                        }`}>
+                          {v.status}
+                        </span>
+                      </div>
+                      <h3 className="font-bold text-slate-900 text-base">{v.model}</h3>
+                      <p className="text-xs text-slate-500 mt-1">Lead Driver: <strong className="text-slate-700">{v.driver}</strong></p>
+                      <p className="text-xs text-slate-500">Tiered Capacity: <strong className="text-slate-700">{v.seats} Guests</strong></p>
+                    </div>
+                    <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                      <span>DWC Park License</span>
+                      <span className="text-emerald-700 font-semibold">{v.dwc_permit}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* VIEW 4: PACKAGES */}
+          {currentView === 'packages' && (
+            <div className="space-y-6">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Safari Packages & Tariffs</h1>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {packages.map((pkg) => (
+                  <div key={pkg.id} className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">{pkg.gate}</span>
+                      <h3 className="font-bold text-slate-900 text-sm mt-1">{pkg.name}</h3>
+                      <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-slate-400" />
+                        <span>{pkg.time_slot}</span>
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                        <Truck className="w-3.5 h-3.5 text-slate-400" />
+                        <span>{pkg.jeep_type}</span>
+                      </p>
+                    </div>
+                    <div className="mt-6 pt-4 border-t border-slate-100 flex items-baseline justify-between">
+                      <span className="text-xs text-slate-400 font-semibold">Standard Rate</span>
+                      <span className="text-lg font-black text-slate-900">LKR {pkg.price.toLocaleString()}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* VIEW 5: INQUIRIES */}
+          {currentView === 'inquiries' && (
+            <div className="space-y-6">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Customer Inquiries</h1>
+              <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <table className="w-full text-left text-xs text-slate-600">
+                  <thead className="bg-slate-50 text-slate-700 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                    <tr>
+                      <th className="py-3.5 px-6">Date</th>
+                      <th className="py-3.5 px-6">Guest Name</th>
+                      <th className="py-3.5 px-6">Email Address</th>
+                      <th className="py-3.5 px-6">WhatsApp Phone</th>
+                      <th className="py-3.5 px-6">Inquiry Topic</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium">
+                    {inquiries.map((iq) => (
+                      <tr key={iq.id} className="hover:bg-slate-50/60">
+                        <td className="py-4 px-6 font-mono text-slate-500">{iq.date}</td>
+                        <td className="py-4 px-6 font-semibold text-slate-900">{iq.name}</td>
+                        <td className="py-4 px-6 text-slate-600">{iq.email}</td>
+                        <td className="py-4 px-6 font-mono">{iq.phone}</td>
+                        <td className="py-4 px-6 font-semibold text-slate-800">{iq.subject}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* VIEW 6: USERS / STAFF */}
+          {currentView === 'users' && (
+            <div className="space-y-6">
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Staff & Certified Naturalists</h1>
+              <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <table className="w-full text-left text-xs text-slate-600">
+                  <thead className="bg-slate-50 text-slate-700 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                    <tr>
+                      <th className="py-3.5 px-6">Staff Member</th>
+                      <th className="py-3.5 px-6">Email</th>
+                      <th className="py-3.5 px-6">Phone (Duty Contact)</th>
+                      <th className="py-3.5 px-6">Designation / Role</th>
+                      <th className="py-3.5 px-6">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium">
+                    {trackers.map((u) => (
+                      <tr key={u.id} className="hover:bg-slate-50/60">
+                        <td className="py-4 px-6 font-semibold text-slate-900">{u.name}</td>
+                        <td className="py-4 px-6 text-slate-600">{u.email}</td>
+                        <td className="py-4 px-6 font-mono">{u.phone}</td>
+                        <td className="py-4 px-6 font-semibold text-slate-800">{u.role}</td>
+                        <td className="py-4 px-6">
+                          <span className={`px-2.5 py-1 rounded-md font-bold text-[11px] ${
+                            u.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-700'
+                          }`}>
+                            {u.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+        </main>
+      </div>
+
+    </div>
+  );
+}

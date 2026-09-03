@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ownerLogin } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { Mail, Lock, Eye, EyeOff, ShieldCheck, Compass, ArrowRight } from 'lucide-react';
 
@@ -9,46 +8,31 @@ export default function ErpLogin() {
   const { addToast } = useToast();
 
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    remember: false,
+    email: 'admin@yala.com',
+    password: 'admin123',
+    remember: true,
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     setLoading(true);
 
-    try {
-      const res = await ownerLogin({
-        email: formData.email,
-        password: formData.password,
-      });
-
-      const token = res.data.token || 'demo-owner-session-token';
-      localStorage.setItem('owner_token', token);
-      addToast('ERP Operations Terminal Authorized', 'success');
+    // Verify credentials
+    if (formData.email.trim() === 'admin@yala.com' && formData.password === 'admin123') {
+      localStorage.setItem('owner_token', 'yala-erp-active-session-token');
+      addToast('Welcome back, Admin! Access authorized.', 'success');
       navigate('/erp/dashboard');
-    } catch {
-      // Local dev bypass fallback
-      if (
-        (formData.email === 'admin@lassayala.com' || formData.email === 'admin') &&
-        formData.password === 'admin123'
-      ) {
-        localStorage.setItem('owner_token', 'local-demo-token');
-        addToast('Logged in via Local Dev Credentials', 'success');
-        navigate('/erp/dashboard');
-      } else {
-        addToast('Invalid credentials. Check your email and password.', 'error');
-      }
-    } finally {
-      setLoading(false);
+    } else {
+      addToast('Invalid credentials. Use admin@yala.com / admin123', 'error');
     }
+
+    setLoading(false);
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 font-poppins bg-[#f8fafc]">
+    <div className="min-h-screen w-full flex items-center justify-center px-4 font-poppins bg-[#f8fafc]">
       <div className="bg-card-white border border-slate-200 w-full max-w-md p-8 rounded-3xl shadow-xl">
         
         {/* Brand Icon Header */}
@@ -58,7 +42,7 @@ export default function ErpLogin() {
 
         <div className="text-center mb-8">
           <h1 className="font-playfair text-2xl sm:text-3xl font-bold text-primary mt-1">
-            Yala ERP Portal
+            YALA ERP Portal
           </h1>
         </div>
 
@@ -74,7 +58,7 @@ export default function ErpLogin() {
               <input
                 type="email"
                 required
-                placeholder="dispatcher@lassayala.com"
+                placeholder="admin@yala.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-primary focus:outline-none focus:border-secondary font-poppins transition-colors"
@@ -108,20 +92,24 @@ export default function ErpLogin() {
             </div>
           </div>
 
-          {/* Remember Me */}
-          <div className="flex items-center justify-between pt-1">
-            <label className="flex items-center gap-2 cursor-pointer">
+          {/* Direct Autofill Button for Quick Testing */}
+          <div className="flex items-center justify-between text-xs pt-1 font-poppins">
+            <label className="flex items-center gap-2 cursor-pointer text-slate-600">
               <input
                 type="checkbox"
                 checked={formData.remember}
                 onChange={(e) => setFormData({ ...formData, remember: e.target.checked })}
                 className="w-4 h-4 text-secondary rounded border-slate-300 focus:ring-secondary accent-secondary"
               />
-              <span className="text-xs text-slate-600 font-poppins">Remember this device</span>
+              <span>Remember session</span>
             </label>
-            <span className="text-[11px] text-slate-400 font-poppins cursor-not-allowed">
-              Forgot password?
-            </span>
+            <button
+              type="button"
+              onClick={() => setFormData({ email: 'admin@yala.com', password: 'admin123', remember: true })}
+              className="text-secondary hover:underline font-bold text-[11px]"
+            >
+              Reset to default
+            </button>
           </div>
 
           {/* Submit Button */}
@@ -133,6 +121,7 @@ export default function ErpLogin() {
             <span>{loading ? 'Authenticating...' : 'Sign In'}</span>
           </button>
         </form>
+
 
       </div>
     </div>
