@@ -9,7 +9,24 @@ const api = axios.create({
   timeout: 10000,
 });
 
+// Attach Authorization Bearer token automatically if present
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('owner_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Customer Portal Endpoints
 export const getPackages = () => api.get('/packages');
 export const createBooking = (payload) => api.post('/bookings', payload);
+
+// Owner ERP Endpoints
+export const ownerLogin = (credentials) => api.post('/owner/login', credentials);
+export const getOwnerBookings = () => api.get('/owner/bookings');
+export const updateBookingStatus = (id, status) => api.patch(`/owner/bookings/${id}/status`, { status });
+export const assignVehicle = (id, vehicle_id) => api.patch(`/owner/bookings/${id}/assign`, { vehicle_id });
+export const getFleet = () => api.get('/owner/fleet');
 
 export default api;

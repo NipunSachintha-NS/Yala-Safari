@@ -82,8 +82,15 @@ export default function Footer() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500 font-poppins">
         <span>&copy; {new Date().getFullYear()} Lassa Yala Safari. All rights reserved.</span>
-        <span>Registered Tourism Operator • Department of Wildlife Conservation (DWC)</span>
+      <div className="flex items-center gap-4">
+        <span>Registered Tourism Operator • DWC</span>
+        <Link to="/erp/login" className="text-slate-400 hover:text-secondary font-bold transition-colors">
+          ERP Staff Login &rarr;
+        </Link>
       </div>
+    </div>
+
+      
     </footer>
   );
 }
