@@ -9,12 +9,11 @@ return new class extends Migration {
         Schema::create('safari_packages', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->enum('gate', ['Palatupana', 'Katagamuwa', 'Galge'])->default('Palatupana');
-            $table->enum('time_slot', ['Morning', 'Afternoon', 'Full_Day']);
+            $table->string('gate')->default('Palatupana');
+            $table->string('time_slot'); // Morning, Afternoon, Full_Day
             $table->integer('duration_hours');
             $table->decimal('base_price', 10, 2);
             $table->integer('max_guests')->default(6);
-            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

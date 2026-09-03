@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../context/ToastContext';
+import { ownerLogin } from '../../services/api';
 import { Mail, Lock, Eye, EyeOff, ShieldCheck, Compass, ArrowRight } from 'lucide-react';
 
 export default function ErpLogin() {
@@ -15,20 +16,26 @@ export default function ErpLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
-    // Verify credentials
-    if (formData.email.trim() === 'admin@yala.com' && formData.password === 'admin123') {
-      localStorage.setItem('owner_token', 'yala-erp-active-session-token');
+    try {
+      const response = await ownerLogin({
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+
+      localStorage.setItem('owner_token', response.data.token);
       addToast('Welcome back, Admin! Access authorized.', 'success');
       navigate('/erp/dashboard');
-    } else {
-      addToast('Invalid credentials. Use admin@yala.com / admin123', 'error');
+    } catch (error) {
+      const message = error.response?.data?.message
+        || 'Invalid credentials. Use admin@yala.com / admin123';
+      addToast(message, 'error');
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (

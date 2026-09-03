@@ -68,7 +68,10 @@ export default function CustomerPortal() {
       setConfirmed(res.data.data);
       addToast('Safari reservation confirmed successfully!', 'success');
     } catch (err) {
-      const msg = 'Could not connect to the booking server. Please verify backend is active.';
+      const validationErrors = err.response?.data?.errors;
+      const msg = validationErrors
+        ? Object.values(validationErrors).flat()[0]
+        : err.response?.data?.message || 'Could not connect to the booking server. Please verify backend is active.';
       setError(msg);
       addToast(msg, 'error');
     } finally {
@@ -78,11 +81,6 @@ export default function CustomerPortal() {
 
   return (
     <div className="bg-[#f8fafc] text-primary flex flex-col min-h-screen font-poppins">
-      <SEO 
-        title="Book a Safari Jeep Online" 
-        description="Instant safari jeep reservation for Yala National Park. Reserve your private game drive vehicle with zero advance charges." 
-      />
-
       {/* 1. Header Banner */}
       <section className="relative py-20 bg-primary text-white overflow-hidden">
         <div 

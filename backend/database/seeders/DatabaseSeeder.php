@@ -2,25 +2,23 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        $this->call(YalaSafariSeeder::class);
-        // User::factory(10)->create();
+        // 1. Admin Operator Account
+        User::updateOrCreate(
+            ['email' => 'admin@yala.com'],
+            [
+                'name' => 'Lassa Dispatch Admin',
+                'password' => Hash::make('admin123'),
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $this->call(YalaSafariSeeder::class);
     }
 }

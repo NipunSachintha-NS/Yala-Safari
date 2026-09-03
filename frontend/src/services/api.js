@@ -24,9 +24,9 @@ export const createBooking = (payload) => api.post('/bookings', payload);
 
 // Owner ERP Endpoints
 export const ownerLogin = (credentials) => api.post('/owner/login', credentials);
-export const getOwnerBookings = () => api.get('/erp/bookings');
-export const updateBookingStatus = (id, status) => api.put(`/erp/bookings/${id}`, { status });
-export const assignVehicle = (id, vehicle_id) => api.put(`/erp/bookings/${id}`, {
+export const getOwnerBookings = () => api.get('/owner/bookings');
+export const updateBookingStatus = (id, status) => api.patch(`/owner/bookings/${id}/status`, { status });
+export const assignVehicle = (id, vehicle_id) => api.patch(`/owner/bookings/${id}/assign`, {
   jeep_id: vehicle_id || null,
 });
 export const getFleet = () => api.get('/owner/fleet');

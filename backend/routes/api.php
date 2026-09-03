@@ -1,11 +1,23 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\PackageController;
 use App\Http\Controllers\Api\BookingController;
+use App\Http\Controllers\Api\OwnerAuthController;
+use App\Http\Controllers\Api\OwnerOperationsController;
+use App\Http\Controllers\Api\PackageController;
 
 Route::get('/packages', [PackageController::class, 'index']);
 Route::post('/bookings', [BookingController::class, 'store']);
 Route::get('/bookings/lookup/{ref}', [BookingController::class, 'showByRef']);
-Route::get('/erp/bookings', [BookingController::class, 'index']);
-Route::put('/erp/bookings/{id}', [BookingController::class, 'update']);
+
+// Public login endpoint
+Route::post('/owner/login', [OwnerAuthController::class, 'login']);
+
+// Protected endpoints requiring Sanctum Bearer token
+Route::middleware('auth:sanctum')->prefix('owner')->group(function () {
+    Route::post('/logout', [OwnerAuthController::class, 'logout']);
+    Route::get('/bookings', [OwnerOperationsController::class, 'getBookings']);
+    Route::patch('/bookings/{id}/status', [OwnerOperationsController::class, 'updateStatus']);
+    Route::patch('/bookings/{id}/assign', [OwnerOperationsController::class, 'assignJeep']);
+    Route::get('/fleet', [OwnerOperationsController::class, 'getFleet']);
+});

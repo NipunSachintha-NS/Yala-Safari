@@ -17,6 +17,12 @@ import {
   Phone
 } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
+import {
+  assignVehicle,
+  getFleet,
+  getOwnerBookings,
+  updateBookingStatus,
+} from '../../services/api';
 
 export default function ErpDashboard() {
   const navigate = useNavigate();
@@ -111,7 +117,7 @@ export default function ErpDashboard() {
 
   // 5. Authorized Dispatch Staff & Trackers
   const [trackers, setTrackers] = useState([
-    { id: 1, name: "Nalin Wickramasinghe", email: "admin@lassayala.com", role: "Owner & Dispatcher", phone: "+94 77 123 4567", status: "Active" },
+    { id: 1, name: "Nalin Wickramasinghe", email: "admin@yala.com", role: "Owner & Dispatcher", phone: "+94 77 123 4567", status: "Active" },
     { id: 2, name: "Kasun Perera", email: "kasun@lassayala.com", role: "Lead Leopard Naturalist", phone: "+94 77 458 9012", status: "On Safari" },
     { id: 3, name: "Nuwan Bandara", email: "nuwan@lassayala.com", role: "Senior Wildlife Tracker", phone: "+94 77 341 5567", status: "On Safari" }
   ]);
@@ -120,8 +126,61 @@ export default function ErpDashboard() {
     const token = localStorage.getItem('owner_token');
     if (!token) {
       navigate('/erp/login', { replace: true });
+      return;
     }
-  }, [navigate]);
+
+    const loadOperations = async () => {
+      try {
+        const [bookingsResponse, fleetResponse] = await Promise.all([
+          getOwnerBookings(),
+          getFleet(),
+        ]);
+
+        const bookingData = bookingsResponse.data?.data;
+        const fleetData = fleetResponse.data?.data;
+
+        if (Array.isArray(bookingData)) {
+          setBookings(bookingData.map((booking) => ({
+            id: booking.id,
+            ref: booking.booking_ref,
+            customer: booking.customer_name,
+            phone: booking.customer_phone,
+            date: booking.safari_date,
+            time_slot: booking.package?.time_slot || 'Not specified',
+            package: booking.package?.name || 'Unknown package',
+            pickup: booking.pickup_location,
+            guests: booking.guest_count,
+            vehicle_id: booking.jeep_id,
+            status: booking.status,
+          })));
+        }
+
+        if (Array.isArray(fleetData)) {
+          setFleet(fleetData.map((jeep) => ({
+            id: jeep.id,
+            plate: jeep.vehicle_number,
+            model: jeep.jeep_type?.replaceAll('_', ' '),
+            driver: jeep.driver_name,
+            seats: 6,
+            status: jeep.status,
+            dwc_permit: 'Valid',
+          })));
+        }
+      } catch (error) {
+        const message = error.response?.status === 401
+          ? 'Your ERP session is invalid. Please log in again.'
+          : 'Could not load live ERP data.';
+        addToast(message, 'error');
+
+        if (error.response?.status === 401) {
+          localStorage.removeItem('owner_token');
+          navigate('/erp/login', { replace: true });
+        }
+      }
+    };
+
+    loadOperations();
+  }, [addToast, navigate]);
 
   const handleLogout = () => {
     localStorage.removeItem('owner_token');
@@ -213,7 +272,7 @@ export default function ErpDashboard() {
               </button>
 
               <div className="px-2 pt-1 border-t border-slate-100 text-[11px] text-slate-400 truncate font-mono">
-                admin@lassayala.com
+                admin@yala.com
               </div>
             </>
           ) : (
@@ -413,8 +472,14 @@ export default function ErpDashboard() {
                         <td className="py-4 px-6">
                           <select
                             value={b.vehicle_id || ''}
-                            onChange={(e) => {
+                            onChange={async (e) => {
                               const vId = Number(e.target.value) || null;
+                              try {
+                                await assignVehicle(b.id, vId);
+                              } catch {
+                                addToast(`Could not assign a jeep for ${b.ref}`, 'error');
+                                return;
+                              }
                               setBookings((prev) =>
                                 prev.map((item) => (item.id === b.id ? { ...item, vehicle_id: vId } : item))
                               );
@@ -433,8 +498,14 @@ export default function ErpDashboard() {
                         <td className="py-4 px-6">
                           <select
                             value={b.status}
-                            onChange={(e) => {
+                            onChange={async (e) => {
                               const newStatus = e.target.value;
+                              try {
+                                await updateBookingStatus(b.id, newStatus);
+                              } catch {
+                                addToast(`Could not update ${b.ref}`, 'error');
+                                return;
+                              }
                               setBookings((prev) =>
                                 prev.map((item) => (item.id === b.id ? { ...item, status: newStatus } : item))
                               );
