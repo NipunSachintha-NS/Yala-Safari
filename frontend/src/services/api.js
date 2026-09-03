@@ -40,3 +40,7 @@ export const createInquiry = (payload) => api.post('/inquiries', payload);
 export const getOwnerInquiries = () => api.get('/owner/inquiries');
 
 export const toggleInquiryResolved = (id) => api.patch(`/owner/inquiries/${id}/toggle-resolve`);
+
+export const createJeep = (payload) => api.post('/owner/fleet', payload);
+export const updateJeep = (id, payload) => api.patch(`/owner/fleet/${id}`, payload);
+export const deleteJeep = (id) => api.delete(`/owner/fleet/${id}`);

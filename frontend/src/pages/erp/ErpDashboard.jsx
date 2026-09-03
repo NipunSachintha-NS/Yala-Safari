@@ -16,8 +16,16 @@ import {
   Clock,
   Phone,
   MessageSquare,
-  CheckCheck
+  CheckCheck,
+  Plus,
+  Edit2,
+  X
 } from 'lucide-react';
+import { 
+  createJeep, 
+  updateJeep, 
+  deleteJeep 
+} from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
   assignVehicle,
@@ -239,6 +247,89 @@ export default function ErpDashboard() {
       prev.map((iq) => (iq.id === id ? { ...iq, is_resolved: !iq.is_resolved } : iq))
     );
     addToast('Inquiry status updated', 'success');
+  };
+
+  const [fleetModalOpen, setFleetModalOpen] = useState(false);
+  const [editingJeep, setEditingJeep] = useState(null);
+  const [fleetForm, setFleetForm] = useState({
+    vehicle_number: '',
+    jeep_type: 'Luxury_Modified_4x4',
+    driver_name: '',
+    driver_phone: '',
+    status: 'Available',
+  });
+
+  const openAddJeepModal = () => {
+    setEditingJeep(null);
+    setFleetForm({
+      vehicle_number: '',
+      jeep_type: 'Luxury_Modified_4x4',
+      driver_name: '',
+      driver_phone: '',
+      status: 'Available',
+    });
+    setFleetModalOpen(true);
+  };
+
+  const openEditJeepModal = (jeep) => {
+    setEditingJeep(jeep);
+    setFleetForm({
+      vehicle_number: jeep.vehicle_number || jeep.plate || '',
+      jeep_type: jeep.jeep_type || jeep.model || 'Luxury_Modified_4x4',
+      driver_name: jeep.driver_name || jeep.driver || '',
+      driver_phone: jeep.driver_phone || '',
+      status: jeep.status === 'Active' ? 'Available' : jeep.status,
+    });
+    setFleetModalOpen(true);
+  };
+
+  const handleFleetFormSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingJeep) {
+        const res = await updateJeep(editingJeep.id, fleetForm);
+        setFleet((prev) =>
+          prev.map((item) =>
+            item.id === editingJeep.id
+              ? {
+                  ...item,
+                  ...res.data.data,
+                  plate: res.data.data.vehicle_number,
+                  model: res.data.data.jeep_type,
+                  driver: res.data.data.driver_name,
+                }
+              : item
+          )
+        );
+        addToast('Jeep details updated successfully', 'success');
+      } else {
+        const res = await createJeep(fleetForm);
+        const newJeep = {
+          ...res.data.data,
+          plate: res.data.data.vehicle_number,
+          model: res.data.data.jeep_type,
+          driver: res.data.data.driver_name,
+          seats: 6,
+        };
+        setFleet((prev) => [...prev, newJeep]);
+        addToast('New 4x4 added to Yala Safari fleet', 'success');
+      }
+      setFleetModalOpen(false);
+    } catch {
+      addToast('Failed to save jeep. Check unique vehicle number or connection.', 'error');
+    }
+  };
+
+  const handleQuickStatusToggle = async (jeep, newStatus) => {
+    try {
+      await updateJeep(jeep.id, { status: newStatus });
+      setFleet((prev) =>
+        prev.map((item) => (item.id === jeep.id ? { ...item, status: newStatus } : item))
+      );
+      addToast(`${jeep.vehicle_number || jeep.plate} status changed to ${newStatus}`, 'success');
+    } catch {
+      addToast('Error updating vehicle status', 'error');
+    }
   };
 
   return (
@@ -580,31 +671,93 @@ export default function ErpDashboard() {
           {/* VIEW 3: SAFARI FLEET */}
           {currentView === 'fleet' && (
             <div className="space-y-6">
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">4x4 Modified Fleet</h1>
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                  <h1 className="text-2xl font-bold text-slate-900 tracking-tight">4x4 Modified Fleet</h1>
+                  <span className="text-xs text-slate-400">Manage safari vehicles, assigned drivers, and maintenance</span>
+                </div>
+                <button
+                  onClick={openAddJeepModal}
+                  className="flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-[#1b3b26] text-white text-xs font-bold rounded-xl shadow-sm transition-all"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add New Jeep</span>
+                </button>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {fleet.map((v) => (
-                  <div key={v.id} className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                      <div className="flex justify-between items-start mb-3">
-                        <span className="font-mono text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
-                          {v.plate}
-                        </span>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          v.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
-                        }`}>
-                          {v.status}
-                        </span>
+                {fleet.map((v) => {
+                  const plateDisplay = v.vehicle_number || v.plate;
+                  const driverDisplay = v.driver_name || v.driver;
+                  const typeDisplay = v.jeep_type || v.model;
+                  const isAvailable = v.status === 'Available' || v.status === 'Active';
+                  const isMaintenance = v.status === 'Maintenance';
+
+                  return (
+                    <div key={v.id} className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                      <div>
+                        <div className="flex justify-between items-start mb-3">
+                          <span className="font-mono text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
+                            {plateDisplay}
+                          </span>
+                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                            isAvailable
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : isMaintenance
+                              ? 'bg-red-50 text-red-700 border border-red-200'
+                              : 'bg-amber-50 text-amber-700 border border-amber-200'
+                          }`}>
+                            {v.status}
+                          </span>
+                        </div>
+                        <h3 className="font-bold text-slate-900 text-base">{typeDisplay}</h3>
+                        <p className="text-xs text-slate-500 mt-1">
+                          Driver: <strong className="text-slate-800">{driverDisplay}</strong>
+                        </p>
+                        {v.driver_phone && (
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            Phone: <a href={`tel:${v.driver_phone}`} className="text-secondary hover:underline font-mono">{v.driver_phone}</a>
+                          </p>
+                        )}
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Capacity: <strong className="text-slate-700">{v.passenger_capacity || v.seats || 6} Guests</strong>
+                        </p>
                       </div>
-                      <h3 className="font-bold text-slate-900 text-base">{v.model}</h3>
-                      <p className="text-xs text-slate-500 mt-1">Lead Driver: <strong className="text-slate-700">{v.driver}</strong></p>
-                      <p className="text-xs text-slate-500">Tiered Capacity: <strong className="text-slate-700">{v.seats} Guests</strong></p>
+
+                      <div className="mt-6 pt-4 border-t border-slate-100 space-y-3">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-slate-400 font-semibold">Quick Status:</span>
+                          <div className="flex gap-1.5">
+                            <button
+                              onClick={() => handleQuickStatusToggle(v, 'Available')}
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                isAvailable ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                              }`}
+                            >
+                              Available
+                            </button>
+                            <button
+                              onClick={() => handleQuickStatusToggle(v, 'Maintenance')}
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                isMaintenance ? 'bg-red-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                              }`}
+                            >
+                              Maintenance
+                            </button>
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => openEditJeepModal(v)}
+                          className="w-full flex items-center justify-center gap-1.5 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                          <span>Edit Vehicle / Driver Details</span>
+                        </button>
+                      </div>
                     </div>
-                    <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-                      <span>DWC Park License</span>
-                      <span className="text-emerald-700 font-semibold">{v.dwc_permit}</span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -775,6 +928,116 @@ export default function ErpDashboard() {
 
         </main>
       </div>
+
+      {/* ADD / EDIT FLEET MODAL */}
+      {fleetModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 font-poppins">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-200 relative">
+            <button
+              onClick={() => setFleetModalOpen(false)}
+              className="absolute top-5 right-5 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <h2 className="text-lg font-bold text-slate-900 mb-1">
+              {editingJeep ? 'Edit Safari Jeep' : 'Add New Safari Jeep'}
+            </h2>
+            <p className="text-xs text-slate-500 mb-6">
+              Update fleet vehicle registry and driver contact information.
+            </p>
+
+            <form onSubmit={handleFleetFormSubmit} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Vehicle Number / Plate
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="SP-NC-4021"
+                  value={fleetForm.vehicle_number}
+                  onChange={(e) => setFleetForm({ ...fleetForm, vehicle_number: e.target.value })}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-secondary font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Jeep Type / Model
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Luxury_Modified_4x4"
+                  value={fleetForm.jeep_type}
+                  onChange={(e) => setFleetForm({ ...fleetForm, jeep_type: e.target.value })}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-secondary"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Assigned Driver / Tracker Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Kasun Perera"
+                  value={fleetForm.driver_name}
+                  onChange={(e) => setFleetForm({ ...fleetForm, driver_name: e.target.value })}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-secondary"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Driver Contact Phone
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="+94771234567"
+                  value={fleetForm.driver_phone}
+                  onChange={(e) => setFleetForm({ ...fleetForm, driver_phone: e.target.value })}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-secondary font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Operational Status
+                </label>
+                <select
+                  value={fleetForm.status}
+                  onChange={(e) => setFleetForm({ ...fleetForm, status: e.target.value })}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-secondary font-semibold text-slate-700"
+                >
+                  <option value="Available">Available</option>
+                  <option value="On_Safari">On Safari</option>
+                  <option value="Maintenance">Maintenance</option>
+                </select>
+              </div>
+
+              <div className="pt-3 flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setFleetModalOpen(false)}
+                  className="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl font-bold hover:bg-slate-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-3 bg-primary hover:bg-[#1b3b26] text-white rounded-xl font-bold shadow-md transition-all"
+                >
+                  {editingJeep ? 'Save Changes' : 'Add Vehicle'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

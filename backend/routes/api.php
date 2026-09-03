@@ -27,3 +27,14 @@ Route::middleware('auth:sanctum')->prefix('owner')->group(function () {
 
 // Public guest endpoint
 Route::post('/inquiries', [InquiryController::class, 'store']);
+
+
+Route::prefix('owner')->group(function () {
+    Route::get('/fleet', [OwnerOperationsController::class, 'getFleet']);
+    Route::post('/fleet', [OwnerOperationsController::class, 'storeJeep']);
+    Route::patch('/fleet/{id}', [OwnerOperationsController::class, 'updateJeep']);
+    Route::delete('/fleet/{id}', [OwnerOperationsController::class, 'destroyJeep']);
+
+    Route::get('/inquiries', [InquiryController::class, 'index']);
+    Route::patch('/inquiries/{id}/toggle-resolve', [InquiryController::class, 'toggleResolved']);
+});

@@ -45,4 +45,64 @@ class OwnerOperationsController extends Controller
         $fleet = Jeep::all();
         return response()->json(['status' => 'success', 'data' => $fleet]);
     }
+
+    /**
+     * Store a newly added safari jeep.
+     */
+    public function storeJeep(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'vehicle_number' => 'required|string|unique:jeeps,vehicle_number|max:50',
+            'jeep_type' => 'required|string|max:100',
+            'driver_name' => 'required|string|max:150',
+            'driver_phone' => 'required|string|max:50',
+            'status' => 'required|in:Available,On_Safari,Maintenance',
+        ]);
+
+        $jeep = Jeep::create($validated);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Jeep added to fleet successfully',
+            'data' => $jeep,
+        ], 201);
+    }
+
+    /**
+     * Update jeep operational status, driver, or details.
+     */
+    public function updateJeep(Request $request, $id): JsonResponse
+    {
+        $jeep = Jeep::findOrFail($id);
+
+        $validated = $request->validate([
+            'vehicle_number' => 'sometimes|required|string|max:50|unique:jeeps,vehicle_number,' . $jeep->id,
+            'jeep_type' => 'sometimes|required|string|max:100',
+            'driver_name' => 'sometimes|required|string|max:150',
+            'driver_phone' => 'sometimes|required|string|max:50',
+            'status' => 'sometimes|required|in:Available,On_Safari,Maintenance',
+        ]);
+
+        $jeep->update($validated);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Jeep details updated successfully',
+            'data' => $jeep,
+        ]);
+    }
+
+    /**
+     * Delete a jeep from the fleet.
+     */
+    public function destroyJeep($id): JsonResponse
+    {
+        $jeep = Jeep::findOrFail($id);
+        $jeep->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Jeep removed from fleet',
+        ]);
+    }
 }
