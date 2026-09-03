@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { getPackages, createBooking } from '../services/api';
+import { useToast } from '../context/ToastContext';
 import { Clock, MapPin, CheckCircle, ShieldAlert, ChevronRight, CalendarCheck } from 'lucide-react';
 
 export default function CustomerPortal() {
+  const { addToast } = useToast();
   const [packages, setPackages] = useState([]);
   const [formData, setFormData] = useState({
     safari_package_id: '',
@@ -16,6 +18,16 @@ export default function CustomerPortal() {
   const [confirmed, setConfirmed] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  // Set minimum date to tomorrow
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const minDate = tomorrow.toISOString().split('T')[0];
+
+  // Set maximum date to 6 months ahead
+  const maxDateObj = new Date();
+  maxDateObj.setMonth(maxDateObj.getMonth() + 6);
+  const maxDate = maxDateObj.toISOString().split('T')[0];
 
   useEffect(() => {
     getPackages()
@@ -39,6 +51,14 @@ export default function CustomerPortal() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+
+    // Simple phone format check
+    if (formData.customer_phone.replace(/\D/g, '').length < 9) {
+      setError('Please provide a valid phone/WhatsApp number with country code.');
+      setLoading(false);
+      return;
+    }
+
     try {
       const res = await createBooking({
         ...formData,
@@ -46,8 +66,11 @@ export default function CustomerPortal() {
         source: 'Web_Portal'
       });
       setConfirmed(res.data.data);
+      addToast('Safari reservation confirmed successfully!', 'success');
     } catch (err) {
-      setError('Could not connect to the booking server. Please verify Laravel is running on port 8000.');
+      const msg = 'Could not connect to the booking server. Please verify backend is active.';
+      setError(msg);
+      addToast(msg, 'error');
     } finally {
       setLoading(false);
     }
@@ -55,7 +78,11 @@ export default function CustomerPortal() {
 
   return (
     <div className="bg-[#f8fafc] text-primary flex flex-col min-h-screen font-poppins">
-      
+      <SEO 
+        title="Book a Safari Jeep Online" 
+        description="Instant safari jeep reservation for Yala National Park. Reserve your private game drive vehicle with zero advance charges." 
+      />
+
       {/* 1. Header Banner */}
       <section className="relative py-20 bg-primary text-white overflow-hidden">
         <div 
@@ -211,6 +238,8 @@ export default function CustomerPortal() {
                     <input
                       type="date"
                       required
+                      min={minDate}
+                      max={maxDate}
                       value={formData.safari_date}
                       onChange={(e) => setFormData({ ...formData, safari_date: e.target.value })}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-secondary font-poppins"
@@ -223,7 +252,7 @@ export default function CustomerPortal() {
                       min="1"
                       max="12"
                       value={formData.guest_count}
-                      onChange={(e) => setFormData({ ...formData, guest_count: parseInt(e.target.value) })}
+                      onChange={(e) => setFormData({ ...formData, guest_count: parseInt(e.target.value) || 1 })}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-primary focus:outline-none focus:border-secondary font-poppins"
                     />
                   </div>
