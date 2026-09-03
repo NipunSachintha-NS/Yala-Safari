@@ -1,4 +1,5 @@
 import React from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Clock, 
@@ -10,6 +11,7 @@ import {
   Coffee, 
   ShieldCheck 
 } from 'lucide-react';
+import ParkFeeModal from '../components/ParkFeeModal';
 
 export default function Packages() {
   const packagesList = [
@@ -77,6 +79,8 @@ export default function Packages() {
       ]
     }
   ];
+
+  const [feeModalOpen, setFeeModalOpen] = useState(false);
 
   return (
     <div className="bg-[#f8fafc] text-primary flex flex-col min-h-screen font-poppins">
@@ -182,22 +186,35 @@ export default function Packages() {
         </div>
       </section>
 
-      {/* 3. Guidelines */}
+    
+      {/* 3. Guidelines & Important Information */}
       <section className="bg-slate-100 py-14 border-t border-slate-200 font-poppins">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="flex gap-4 items-start bg-card-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="p-3 bg-slate-50 rounded-xl text-secondary">
-                <ShieldCheck className="w-5 h-5" />
+            
+            {/* Card 1: Permits with Modal Trigger */}
+            <div className="flex flex-col justify-between bg-card-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <div className="flex gap-4 items-start">
+                <div className="p-3 bg-slate-50 rounded-xl text-secondary">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-playfair text-sm font-bold text-primary">Department of Wildlife Permits</h4>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed font-poppins">
+                    Park entrance tickets must be purchased at the gate. We assist with quick ticket queuing so you enter as soon as gates open.
+                  </p>
+                </div>
               </div>
-              <div>
-                <h4 className="font-playfair text-sm font-bold text-primary">Department of Wildlife Permits</h4>
-                <p className="text-xs text-slate-600 mt-1 leading-relaxed font-poppins">
-                  Park entrance tickets must be purchased at the gate. We assist with quick ticket queuing so you enter as soon as gates open.
-                </p>
-              </div>
+              <button
+                onClick={() => setFeeModalOpen(true)}
+                className="mt-4 text-xs font-bold text-secondary hover:text-primary flex items-center gap-1 transition-colors self-start font-poppins"
+              >
+                <span>Check estimated ticket rates</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
             </div>
 
+            {/* Card 2: Photography */}
             <div className="flex gap-4 items-start bg-card-white p-5 rounded-2xl border border-slate-200 shadow-sm">
               <div className="p-3 bg-slate-50 rounded-xl text-secondary">
                 <Camera className="w-5 h-5" />
@@ -210,6 +227,7 @@ export default function Packages() {
               </div>
             </div>
 
+            {/* Card 3: Meals & Refreshments */}
             <div className="flex gap-4 items-start bg-card-white p-5 rounded-2xl border border-slate-200 shadow-sm">
               <div className="p-3 bg-slate-50 rounded-xl text-secondary">
                 <Coffee className="w-5 h-5" />
@@ -221,10 +239,16 @@ export default function Packages() {
                 </p>
               </div>
             </div>
+
           </div>
         </div>
       </section>
 
+      {/* DWC Fee Calculator Modal Component */}
+      <ParkFeeModal 
+        isOpen={feeModalOpen} 
+        onClose={() => setFeeModalOpen(false)} 
+      />
     </div>
   );
 }
