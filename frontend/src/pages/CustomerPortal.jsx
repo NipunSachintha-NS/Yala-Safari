@@ -79,6 +79,25 @@ export default function CustomerPortal() {
     }
   };
 
+// Inside CustomerPortal component:
+const [searchParams] = useSearchParams();
+
+useEffect(() => {
+  const urlPkgId = searchParams.get('package_id');
+  const urlGuests = searchParams.get('guests');
+  const urlDate = searchParams.get('date');
+
+  if (urlPkgId) {
+    setSelectedPackageId(Number(urlPkgId));
+  }
+  if (urlGuests) {
+    setFormData((prev) => ({ ...prev, guest_count: Number(urlGuests) }));
+  }
+  if (urlDate) {
+    setFormData((prev) => ({ ...prev, safari_date: urlDate }));
+  }
+}, [searchParams]);
+
   return (
     <div className="bg-[#f8fafc] text-primary flex flex-col min-h-screen font-poppins">
       {/* 1. Header Banner */}

@@ -34,8 +34,12 @@ def chat(request: ChatRequest):
         raise HTTPException(status_code=400, detail="Message thread cannot be empty.")
     
     history = [{"role": m.role, "content": m.content} for m in request.messages]
-    reply = get_safari_response(history)
-    return {"status": "success", "reply": reply}
+    result = get_safari_response(history)
+    return {
+        "status": "success",
+        "reply": result["reply"],
+        "action": result["action"],
+    }
 
 if __name__ == "__main__":
     import uvicorn
