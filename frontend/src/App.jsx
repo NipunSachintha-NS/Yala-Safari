@@ -16,6 +16,9 @@ import CustomerPortal from './pages/CustomerPortal';
 import ErpLogin from './pages/erp/ErpLogin';
 import ErpDashboard from './pages/erp/ErpDashboard';
 
+//Agent
+import SafariAIAssistant from './components/SafariAIAssistant';
+
 export default function App() {
   const location = useLocation();
   const isErpRoute = location.pathname.startsWith('/erp') || location.pathname.startsWith('/owner');
@@ -42,13 +45,12 @@ export default function App() {
 
           {/* Legacy fallback */}
           <Route path="/owner" element={<Navigate to="/erp/login" replace />} />
-
-  
         </Routes>
       </main>
 
       {!isErpRoute && <Footer />}
       {!isErpRoute && <WhatsAppButton />}
+      {!isErpRoute && <SafariAIAssistant />}
     </div>
   );
 }
