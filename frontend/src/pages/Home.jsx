@@ -17,7 +17,6 @@ export default function Home() {
     {
       id: 1,
       title: "Toyota Hilux Safari Spec",
-      type: "Modified 4x4 Luxury",
       capacity: "6 Passengers",
       desc: "Elevated cushioned seats with 360-degree photography mounts, USB charging, and cooler box.",
       image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80"
@@ -25,7 +24,6 @@ export default function Home() {
     {
       id: 2,
       title: "Land Cruiser Hardtop",
-      type: "Heavy-Duty Deep Forest",
       capacity: "6 Passengers",
       desc: "Designed for rough terrain Block 1 and Block 5 deep wilderness game drives with soft suspension.",
       image: "https://images.unsplash.com/photo-1519074069444-1ba4ee16e6f0?auto=format&fit=crop&w=800&q=80"
@@ -33,7 +31,6 @@ export default function Home() {
     {
       id: 3,
       title: "Safari Open-Roof Cruiser",
-      type: "Bird & Wildlife Focus",
       capacity: "4-6 Passengers",
       desc: "Full open canvas roof for panoramic wildlife tracking and unobstructed telephoto lens shooting.",
       image: "https://images.unsplash.com/photo-1541417904950-b855846fe074?auto=format&fit=crop&w=800&q=80"
@@ -82,11 +79,6 @@ export default function Home() {
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto text-left w-full py-20">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-secondary text-xs font-bold uppercase tracking-wider mb-6">
-            <Compass className="w-4 h-4" />
-            <span>Official Yala National Park Game Drives</span>
-          </div>
-
           <h1 className="font-playfair text-4xl sm:text-6xl lg:text-7xl font-black leading-tight tracking-tight max-w-3xl">
             Witness the <span className="text-secondary italic">Wild Spirit</span> of Yala.
           </h1>
@@ -183,13 +175,6 @@ export default function Home() {
               <h2 className="font-playfair text-3xl font-bold text-primary mt-1">Built for the Wild Terrain</h2>
               <p className="text-xs text-slate-600 mt-1">Clean, high-visibility 4x4 jeeps prepared daily for game tracking.</p>
             </div>
-            <Link
-              to="/booking"
-              className="text-xs font-bold text-primary hover:text-secondary flex items-center gap-1 transition-colors"
-            >
-              <span>Reserve a specific vehicle</span>
-              <ChevronRight className="w-4 h-4" />
-            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -201,9 +186,6 @@ export default function Home() {
                     alt={item.title} 
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   />
-                  <span className="absolute top-3 right-3 bg-primary/90 backdrop-blur-md text-secondary text-[10px] font-bold px-2.5 py-1 rounded-md">
-                    {item.type}
-                  </span>
                 </div>
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
@@ -244,61 +226,27 @@ export default function Home() {
           {testimonials.map((t) => (
             <div key={t.id} className="bg-card-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
               <div>
-                <div className="flex gap-1 text-secondary mb-4">
+                <div className="pt-4 border-t border-slate-100 flex justify-between items-end">
+                  <div>
+                    <h4 className="font-playfair text-xs font-bold text-primary">{t.name}</h4>
+                    <p className="text-[11px] text-slate-500">{t.country}</p>
+                  </div>
+                    <span className="text-[10px] text-slate-400 font-semibold">{t.date}</span>
+              </div>
+                <p className="text-xs text-slate-700 leading-relaxed italic mt-4 mb-4">
+                  "{t.review}"
+                </p>
+                <div className="flex gap-1 text-secondary">
                   {[...Array(t.rating)].map((_, idx) => (
                     <Star key={idx} className="w-4 h-4 fill-secondary" />
                   ))}
                 </div>
-                <p className="text-xs text-slate-700 leading-relaxed italic mb-6">
-                  "{t.review}"
-                </p>
               </div>
-              <div className="pt-4 border-t border-slate-100 flex justify-between items-end">
-                <div>
-                  <h4 className="font-playfair text-xs font-bold text-primary">{t.name}</h4>
-                  <p className="text-[11px] text-slate-500">{t.country}</p>
-                </div>
-                <span className="text-[10px] text-slate-400 font-semibold">{t.date}</span>
-              </div>
+              
             </div>
           ))}
         </div>
       </section>
-
-      {/* 5. FOOTER */}
-      <footer className="bg-primary text-slate-300 pt-16 pb-8 border-t border-primary/20 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-          <div>
-            <h3 className="font-playfair text-xl font-black text-white">LASSA <span className="text-secondary italic">SAFARI</span></h3>
-            <p className="text-xs text-slate-400 mt-3 leading-relaxed">
-              Premier Yala National Park safari operator providing luxury modified jeeps and wildlife excursions since 2011.
-            </p>
-          </div>
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">Quick Navigation</h4>
-            <ul className="space-y-2 text-xs">
-              <li><Link to="/" className="hover:text-secondary transition-colors">Home</Link></li>
-              <li><Link to="/packages" className="hover:text-secondary transition-colors">Packages & Pricing</Link></li>
-              <li><Link to="/booking" className="hover:text-secondary transition-colors">Book a Jeep</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">Operating Hours</h4>
-            <p className="text-xs text-slate-400">Park Gates Open: 06:00 AM - 06:00 PM</p>
-            <p className="text-xs text-slate-400 mt-1">Booking Desk: 24/7 Support</p>
-          </div>
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">Direct Contact</h4>
-            <p className="text-xs text-slate-300">Palatupana Road, Yala, Sri Lanka</p>
-            <p className="text-xs text-secondary font-bold mt-1">+94 77 123 4567</p>
-            <p className="text-xs text-slate-400">info@lassayalasafari.com</p>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 text-center text-xs text-slate-500">
-          &copy; {new Date().getFullYear()} Lassa Yala Safari. All rights reserved.
-        </div>
-      </footer>
-
     </div>
   );
 }
