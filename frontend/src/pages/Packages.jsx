@@ -122,9 +122,6 @@ export default function Packages() {
           }}
         ></div>
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center font-poppins">
-          <span className="inline-block px-3.5 py-1 rounded-full bg-white/10 text-secondary text-xs font-bold uppercase tracking-wider mb-4 border border-white/10 font-poppins">
-            Transparent Pricing & Real Value
-          </span>
           <h1 className="font-playfair text-3xl sm:text-5xl font-bold tracking-tight">
             Yala Safari Packages & Rates
           </h1>
@@ -233,13 +230,6 @@ export default function Packages() {
                   </p>
                 </div>
               </div>
-              <button
-                onClick={() => setFeeModalOpen(true)}
-                className="mt-4 text-xs font-bold text-secondary hover:text-primary flex items-center gap-1 transition-colors self-start font-poppins"
-              >
-                <span>Check estimated ticket rates</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
             </div>
 
             {/* Card 2: Photography */}
