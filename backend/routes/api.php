@@ -23,6 +23,7 @@ Route::middleware('auth:sanctum')->prefix('owner')->group(function () {
     Route::get('/fleet', [OwnerOperationsController::class, 'getFleet']);
     Route::get('/inquiries', [InquiryController::class, 'index']);
     Route::patch('/inquiries/{id}/toggle-resolve', [InquiryController::class, 'toggleResolve']);
+    Route::patch('/packages/{id}', [PackageController::class, 'update']);
 });
 
 // Public guest endpoint
@@ -37,4 +38,5 @@ Route::prefix('owner')->group(function () {
 
     Route::get('/inquiries', [InquiryController::class, 'index']);
     Route::patch('/inquiries/{id}/toggle-resolve', [InquiryController::class, 'toggleResolved']);
+
 });

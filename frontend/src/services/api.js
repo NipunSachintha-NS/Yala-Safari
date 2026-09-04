@@ -44,3 +44,6 @@ export const toggleInquiryResolved = (id) => api.patch(`/owner/inquiries/${id}/t
 export const createJeep = (payload) => api.post('/owner/fleet', payload);
 export const updateJeep = (id, payload) => api.patch(`/owner/fleet/${id}`, payload);
 export const deleteJeep = (id) => api.delete(`/owner/fleet/${id}`);
+
+// Safari Package Pricing
+export const updatePackagePrice = (id, payload) => api.patch(`/owner/packages/${id}`, payload);

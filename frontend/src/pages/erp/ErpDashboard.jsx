@@ -19,12 +19,16 @@ import {
   CheckCheck,
   Plus,
   Edit2,
-  X
+  X,
+  Check,
+  Tag
 } from 'lucide-react';
 import { 
   createJeep, 
   updateJeep, 
-  deleteJeep 
+  deleteJeep,
+  updatePackagePrice,
+  getPackages 
 } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import {
@@ -44,32 +48,8 @@ export default function ErpDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // 1. Operational Safari Packages
-  const [packages, setPackages] = useState([
-    { 
-      id: 1, 
-      name: "Morning Leopard Hunt Safari", 
-      time_slot: "Morning (06:00 AM - 10:00 AM)", 
-      gate: "Palatupana (Block 1)", 
-      price: 25000, 
-      jeep_type: "Modified 4x4 Toyota Hilux" 
-    },
-    { 
-      id: 2, 
-      name: "Afternoon Elephant & Sunset Safari", 
-      time_slot: "Afternoon (02:30 PM - 06:00 PM)", 
-      gate: "Katagamuwa Gate", 
-      price: 24000, 
-      jeep_type: "Custom Open-Roof Cruiser" 
-    },
-    { 
-      id: 3, 
-      name: "Full-Day Deep Wilderness Expedition", 
-      time_slot: "Full-Day (06:00 AM - 06:00 PM)", 
-      gate: "Palatupana & Block 2", 
-      price: 45000, 
-      jeep_type: "Heavy Duty Land Cruiser" 
-    }
-  ]);
+  const [packages, setPackages] = useState([]);
+  const [packagesLoading, setPackagesLoading] = useState(true);
 
   // 2. Active 4x4 Safari Fleet
   const [fleet, setFleet] = useState([
@@ -143,15 +123,17 @@ export default function ErpDashboard() {
 
     const loadOperations = async () => {
       try {
-        const [bookingsResponse, fleetResponse, inquiriesResponse] = await Promise.all([
+        const [bookingsResponse, fleetResponse, inquiriesResponse, packagesResponse] = await Promise.all([
           getOwnerBookings(),
           getFleet(),
           getOwnerInquiries(),
+          getPackages(),
         ]);
 
         const bookingData = bookingsResponse.data?.data;
         const fleetData = fleetResponse.data?.data;
         const inquiryData = inquiriesResponse.data?.data;
+        const packageData = packagesResponse.data?.data;
 
         if (Array.isArray(bookingData)) {
           setBookings(bookingData.map((booking) => ({
@@ -187,6 +169,10 @@ export default function ErpDashboard() {
             date: inquiry.created_at?.slice(0, 10) || '',
           })));
         }
+
+        if (Array.isArray(packageData)) {
+          setPackages(packageData);
+        }
       } catch (error) {
         const message = error.response?.status === 401
           ? 'Your ERP session is invalid. Please log in again.'
@@ -197,6 +183,8 @@ export default function ErpDashboard() {
           localStorage.removeItem('owner_token');
           navigate('/erp/login', { replace: true });
         }
+      } finally {
+        setPackagesLoading(false);
       }
     };
 
@@ -329,6 +317,44 @@ export default function ErpDashboard() {
       addToast(`${jeep.vehicle_number || jeep.plate} status changed to ${newStatus}`, 'success');
     } catch {
       addToast('Error updating vehicle status', 'error');
+    }
+  };
+
+  const [editingPackage, setEditingPackage] = useState(null);
+  const [newPrice, setNewPrice] = useState('');
+  const [priceModalOpen, setPriceModalOpen] = useState(false);
+
+  // Open modal with current package price
+  const openEditPriceModal = (pkg) => {
+    setEditingPackage(pkg);
+    setNewPrice(pkg.base_price || pkg.price);
+    setPriceModalOpen(true);
+  };
+
+  // Submit updated price to Laravel API
+  const handlePriceUpdateSubmit = async (e) => {
+    e.preventDefault();
+    if (!editingPackage || !newPrice) return;
+
+    try {
+      await updatePackagePrice(editingPackage.id, {
+        base_price: Number(newPrice),
+      });
+
+      // Update local state so UI updates immediately
+      setPackages((prev) =>
+        prev.map((item) =>
+          item.id === editingPackage.id
+            ? { ...item, base_price: Number(newPrice), price: Number(newPrice) }
+            : item
+        )
+      );
+
+      addToast(`Updated price for ${editingPackage.name} to LKR ${Number(newPrice).toLocaleString()}`, 'success');
+      setPriceModalOpen(false);
+    } catch (error) {
+      const message = error.response?.data?.message || 'Failed to save package price.';
+      addToast(message, 'error');
     }
   };
 
@@ -762,31 +788,60 @@ export default function ErpDashboard() {
             </div>
           )}
 
+
           {/* VIEW 4: PACKAGES */}
           {currentView === 'packages' && (
             <div className="space-y-6">
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Safari Packages & Tariffs</h1>
+              <div className="flex justify-between items-center">
+                <div>
+                  <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Safari Packages & Tariffs</h1>
+                  <span className="text-xs text-slate-400">Live booking rates shown on customer portal</span>
+                </div>
+                <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                  {packages.length} Active Packages
+                </span>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {packages.map((pkg) => (
-                  <div key={pkg.id} className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                      <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">{pkg.gate}</span>
-                      <h3 className="font-bold text-slate-900 text-sm mt-1">{pkg.name}</h3>
-                      <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{pkg.time_slot}</span>
-                      </p>
-                      <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                        <Truck className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{pkg.jeep_type}</span>
-                      </p>
-                    </div>
-                    <div className="mt-6 pt-4 border-t border-slate-100 flex items-baseline justify-between">
-                      <span className="text-xs text-slate-400 font-semibold">Standard Rate</span>
-                      <span className="text-lg font-black text-slate-900">LKR {pkg.price.toLocaleString()}</span>
-                    </div>
+                {packagesLoading && (
+                  <div className="md:col-span-3 py-12 text-center text-sm text-slate-400">
+                    Loading current package prices...
                   </div>
-                ))}
+                )}
+                {packages.map((pkg) => {
+                  const currentPrice = Number(pkg.base_price || pkg.price || 0);
+
+                  return (
+                    <div key={pkg.id} className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">{pkg.gate || 'Palatupana'}</span>
+                          <span className="text-[11px] font-mono font-semibold text-slate-400">{pkg.time_slot || 'Standard'}</span>
+                        </div>
+                        <h3 className="font-bold text-slate-900 text-sm mt-1">{pkg.name}</h3>
+                        <p className="text-xs text-slate-500 mt-1">Duration: {pkg.duration_hours ? `${pkg.duration_hours} Hours` : pkg.duration}</p>
+                      </div>
+
+                      <div className="mt-6 pt-4 border-t border-slate-100 space-y-3">
+                        <div className="flex items-baseline justify-between">
+                          <span className="text-xs text-slate-400 font-semibold">Base Tariff:</span>
+                          <span className="text-lg font-black text-slate-900">
+                            LKR {currentPrice.toLocaleString()}
+                          </span>
+                        </div>
+
+                        {/* Owner Price Edit Trigger Button */}
+                        <button
+                          onClick={() => openEditPriceModal(pkg)}
+                          className="w-full flex items-center justify-center gap-1.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-colors"
+                        >
+                          <Edit2 className="w-3.5 h-3.5 text-secondary" />
+                          <span>Change Price</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -1032,6 +1087,71 @@ export default function ErpDashboard() {
                   className="flex-1 py-3 bg-primary hover:bg-[#1b3b26] text-white rounded-xl font-bold shadow-md transition-all"
                 >
                   {editingJeep ? 'Save Changes' : 'Add Vehicle'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* CHANGE PRICE MODAL */}
+      {priceModalOpen && editingPackage && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 font-poppins">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl border border-slate-200 relative">
+            <button
+              onClick={() => setPriceModalOpen(false)}
+              className="absolute top-5 right-5 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-2 mb-2 text-secondary">
+              <Tag className="w-5 h-5" />
+              <span className="text-xs font-bold uppercase tracking-wider">Tariff Adjustment</span>
+            </div>
+
+            <h2 className="text-lg font-bold text-slate-900 mb-1">
+              Update Safari Price
+            </h2>
+            <p className="text-xs text-slate-500 mb-5">
+              {editingPackage.name}
+            </p>
+
+            <form onSubmit={handlePriceUpdateSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  New Base Price (LKR)
+                </label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    step="500"
+                    min="1000"
+                    required
+                    value={newPrice}
+                    onChange={(e) => setNewPrice(e.target.value)}
+                    className="w-full pl-12 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:border-secondary font-mono"
+                  />
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 font-mono">
+                    LKR
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-2 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPriceModalOpen(false)}
+                  className="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold hover:bg-slate-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 py-2.5 bg-primary hover:bg-[#1b3b26] text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center justify-center gap-1"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Update Tariff</span>
                 </button>
               </div>
             </form>

@@ -1,5 +1,4 @@
-import React from 'react';
-import { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Clock, 
@@ -12,9 +11,10 @@ import {
   ShieldCheck 
 } from 'lucide-react';
 import ParkFeeModal from '../components/ParkFeeModal';
+import { getPackages } from '../services/api';
 
 export default function Packages() {
-  const packagesList = [
+  const packageDetails = [
     {
       id: 1,
       title: "Morning Leopard Hunt Safari",
@@ -80,7 +80,35 @@ export default function Packages() {
     }
   ];
 
+  const [packagesList, setPackagesList] = useState([]);
   const [feeModalOpen, setFeeModalOpen] = useState(false);
+
+  useEffect(() => {
+    getPackages()
+      .then((response) => {
+        const livePackages = response.data?.data;
+
+        if (!Array.isArray(livePackages)) {
+          throw new Error('Invalid package response');
+        }
+
+        setPackagesList(packageDetails.map((details) => {
+          const livePackage = livePackages.find((pkg) => pkg.id === details.id);
+
+          if (!livePackage) return details;
+
+          return {
+            ...details,
+            title: livePackage.name,
+            slot: livePackage.time_slot,
+            duration: `${livePackage.duration_hours} Hours`,
+            price: Number(livePackage.base_price).toLocaleString(),
+            gate: livePackage.gate,
+          };
+        }));
+      })
+      .catch(() => setPackagesList(packageDetails));
+  }, []);
 
   return (
     <div className="bg-[#f8fafc] text-primary flex flex-col min-h-screen font-poppins">
