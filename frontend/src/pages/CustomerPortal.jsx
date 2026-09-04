@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getPackages, createBooking } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { Clock, MapPin, CheckCircle, ShieldAlert, ChevronRight, CalendarCheck } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 
 export default function CustomerPortal() {
   const { addToast } = useToast();
