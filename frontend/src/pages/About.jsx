@@ -52,10 +52,6 @@ export default function About() {
           }}
         ></div>
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 text-secondary text-xs font-bold uppercase tracking-wider mb-4 border border-white/10">
-            <Sparkles className="w-3.5 h-3.5" />
-            Our Heritage & Passion
-          </span>
           <h1 className="font-playfair text-3xl sm:text-5xl font-bold tracking-tight">
             Connecting You with the Untamed Spirit of Yala
           </h1>
@@ -76,15 +72,7 @@ export default function About() {
                 className="w-full h-[420px] object-cover"
               />
             </div>
-            <div className="absolute -bottom-6 -right-6 hidden sm:block bg-card-white border border-slate-200 p-5 rounded-2xl shadow-lg max-w-xs">
-              <div className="flex items-center gap-2 text-secondary mb-1">
-                <Award className="w-5 h-5" />
-                <span className="font-playfair text-xs font-bold uppercase tracking-wider">Commitment</span>
-              </div>
-              <p className="text-xs text-slate-600 font-normal">
-                Ethical wildlife tracking that prioritizes animal welfare over intrusive close encounters.
-              </p>
-            </div>
+           
           </div>
 
           <div className="lg:col-span-6 space-y-5">
