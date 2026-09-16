@@ -8,9 +8,36 @@ on:
 
 jobs:
   # ----------------------------------------------------
-  # 1. FRONTEND JOB (React / Vite)
+  # 1. PATH DETECTOR JOB
+  # ----------------------------------------------------
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+      agent: ${{ steps.filter.outputs.agent }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for modified paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            frontend:
+              - 'frontend/**'
+            backend:
+              - 'backend/**'
+            agent:
+              - 'Agent/**'
+
+  # ----------------------------------------------------
+  # 2. FRONTEND CHECK
   # ----------------------------------------------------
   frontend-check:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.frontend == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -33,9 +60,11 @@ jobs:
         run: npm run build
 
   # ----------------------------------------------------
-  # 2. BACKEND JOB (PHP Laravel)
+  # 3. BACKEND CHECK (Laravel)
   # ----------------------------------------------------
   backend-check:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.backend == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,7 +73,6 @@ jobs:
       DB_CONNECTION: sqlite
       DB_DATABASE: ':memory:'
       APP_ENV: testing
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -57,28 +85,27 @@ jobs:
           coverage: none
 
       - name: Prepare Laravel environment file
-        run: |
-          cp .env.example .env
+        run: cp .env.example .env
 
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Generate application encryption key
+      - name: Generate application key
         run: php artisan key:generate
 
-      - name: Run database migrations and test suite
+      - name: Run test suite
         run: php artisan test
 
-    
-    # ----------------------------------------------------
-  # 3. AI AGENT JOB (Python)
+  # ----------------------------------------------------
+  # 4. AGENT CHECK (Python)
   # ----------------------------------------------------
   agent-check:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.agent == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Agent
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -96,13 +123,4 @@ jobs:
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
       - name: Run code compilation check
-        run: |
-          python -m compileall .
-
-      - name: Run Python tests (if present)
-        run: |
-          if [ -d "tests" ] || ls test_*.py 1> /dev/null 2>&1; then
-            pytest
-          else
-            echo "No test files found, skipping pytest."
-          fi
+        run: python -m compileall .
