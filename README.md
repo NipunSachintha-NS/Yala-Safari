@@ -51,39 +51,6 @@ Yala-Safari/
         └── services/api.js       # Axios client
 ```
 
-## 🔌 API Reference
-
-**Public**
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/packages` | List safari packages |
-| POST | `/api/bookings` | Create a booking |
-| GET | `/api/bookings/lookup/{ref}` | Look up a booking by reference |
-| POST | `/api/inquiries` | Submit a guest inquiry |
-| POST | `/api/owner/login` | Staff login, returns bearer token |
-
-**Owner (Sanctum token required)**
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/owner/logout` | Revoke current token |
-| GET | `/api/owner/bookings` | List all bookings |
-| PATCH | `/api/owner/bookings/{id}/status` | Update booking status |
-| PATCH | `/api/owner/bookings/{id}/assign` | Assign a jeep |
-| GET/POST | `/api/owner/fleet` | List / add jeeps |
-| PATCH/DELETE | `/api/owner/fleet/{id}` | Update / remove a jeep |
-| GET | `/api/owner/inquiries` | List inquiries |
-| PATCH | `/api/owner/inquiries/{id}/toggle-resolve` | Toggle resolved state |
-| PATCH | `/api/owner/packages/{id}` | Update package pricing |
-
-**AI Agent**
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/health` | Service health check |
-| POST | `/api/chat` | Send `{ "messages": [{ "role", "content" }] }`, returns `reply` and optional booking `action` |
-
 ## 🚀 Installation
 Prerequisites: **PHP 8.3+**, **Composer**, **Node.js 20+**, **Python 3.11+**.
 
@@ -126,27 +93,5 @@ OPENAI_API_KEY=your_openai_api_key    # optional; rule-based fallback is used wi
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 PORT=8001
 ```
-
-## 🔑 Default ERP Login
-After seeding, open `/erp/login` and sign in with:
-
-- **Email:** `admin@yala.com`
-- **Password:** `admin123`
-
-> ⚠️ These are development seed credentials. Change them before deploying anywhere public.
-
-## 🧪 Testing & CI
-```sh
-cd backend && php artisan test      # Laravel tests
-cd frontend && npm run lint && npm run build
-cd Agent && python -m compileall .
-```
-GitHub Actions ([ci.yml](.github/workflows/ci.yml)) detects which folder changed and runs only the matching job (frontend build, Laravel tests on in-memory SQLite, Python compile check).
-
-## 🧭 Roadmap Ideas
-- Payment gateway integration
-- Email / SMS booking confirmations
-- Multi-gate support (Katagamuwa) and availability calendar
-- Real automated tests for the API and agent
 
 ## Thank you for visiting the repository! Feel free to explore and share feedback 🌟
