@@ -86,11 +86,11 @@ export default function SafariAIAssistant() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group relative flex items-center gap-2 bg-primary hover:bg-[#1b3b26] text-white px-4 py-3 rounded-full shadow-2xl transition-all duration-300 hover:scale-105 border border-[#2d5e3f]"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-secondary border border-[#2d5e3f] shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-[#1b3b26] hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2"
           aria-label="Open Safari AI Assistant"
+          title="Chat with our Safari AI Guide"
         >
-          <Bot className="w-5 h-5 text-secondary" />
-          <span className="text-xs font-bold tracking-wide hidden sm:inline">Safari AI Guide</span>
+          <Bot className="h-7 w-7" />
         </button>
       )}
 
