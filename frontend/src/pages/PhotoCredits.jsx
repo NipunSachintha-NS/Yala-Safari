@@ -12,15 +12,15 @@ export default function PhotoCredits() {
           </span>
           <h1 className="font-playfair text-3xl sm:text-4xl font-bold tracking-tight">Photo Credits</h1>
           <p className="mt-4 text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Wildlife and safari photographs on this site come from Wikimedia Commons and are used under Creative Commons licenses.
-            Images have been resized and, where noted, cropped.
+            Photographs on this site come from Wikimedia Commons, used under Creative Commons licenses, and from Unsplash,
+            used under the Unsplash License. Images have been resized and, where noted, cropped.
           </p>
         </div>
       </section>
 
       <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {allPhotos.map(({ src, alt, credit }) => (
+          {allPhotos.map(({ src, credit, alt = credit.title }) => (
             <li key={credit.source} className="bg-card-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex">
               <img src={src} alt={alt} loading="lazy" className="w-28 h-auto object-cover shrink-0" />
               <div className="p-4 text-xs text-slate-600 leading-relaxed min-w-0">
@@ -41,6 +41,7 @@ export default function PhotoCredits() {
                 >
                   {credit.license}
                 </a>
+                {credit.note && <span className="text-slate-400"> · {credit.note}</span>}
               </div>
             </li>
           ))}

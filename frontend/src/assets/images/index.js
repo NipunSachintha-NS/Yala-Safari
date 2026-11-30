@@ -21,6 +21,9 @@ import jeepConvoySrc from './jeep-convoy.webp';
 import jeepTrackViewSrc from './jeep-track-view.webp';
 import yalaDuskSrc from './yala-dusk.webp';
 import yalaLagoonSunsetSrc from './yala-lagoon-sunset.webp';
+import trackerKasunSrc from './tracker-kasun.webp';
+import trackerNuwanSrc from './tracker-nuwan.webp';
+import trackerDilanthaSrc from './tracker-dilantha.webp';
 
 const BY_SA_3 = { license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0' };
 const BY_SA_4 = { license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0' };
@@ -150,6 +153,26 @@ export const yalaLagoonSunset = {
   credit: { title: 'Yala National Park bordering the Indian Ocean', author: 'Annelicious i', ...BY_SA_4, source: commons('Yala_National_Park_bordering_the_Indian_Ocean.jpg') },
 };
 
+// ---- Team portraits (placeholders) ----
+// Unsplash stock photos of Sri Lankan men, cropped to head-and-shoulders. They are not
+// the people named on the About page: replace them with real staff photos before launch.
+const UNSPLASH = { license: 'Unsplash License', licenseUrl: 'https://unsplash.com/license', note: 'cropped' };
+
+export const trackerKasun = {
+  src: trackerKasunSrc,
+  credit: { title: 'A man in a blue polo shirt above a field, Kotmale, Sri Lanka', author: 'Aravinda Jayathilaka', ...UNSPLASH, source: 'https://unsplash.com/photos/geP2BjkIuHs' },
+};
+
+export const trackerNuwan = {
+  src: trackerNuwanSrc,
+  credit: { title: 'A smiling man in a striped polo shirt', author: 'Hanna Lazar', ...UNSPLASH, source: 'https://unsplash.com/photos/dIqOYAlXvik' },
+};
+
+export const trackerDilantha = {
+  src: trackerDilanthaSrc,
+  credit: { title: 'A man in a baseball cap, Gampaha, Sri Lanka', author: 'nipun dilshan', ...UNSPLASH, source: 'https://unsplash.com/photos/9gdgU6BQ3FE' },
+};
+
 // Every photo shown on the site, for the credits page. leopardAvatar is a crop of
 // leopardPortrait and shares its credit, so it is not listed separately.
 export const allPhotos = [
@@ -157,4 +180,5 @@ export const allPhotos = [
   elephantHerd, elephantTrack, elephantRock, slothBear, peacock, crocodile, spottedDeer, deerWalking,
   jeepOpenRoof, jeepHardtop, jeepConvoy, jeepTrackView,
   yalaDusk, yalaLagoonSunset,
+  trackerKasun, trackerNuwan, trackerDilantha,
 ];
