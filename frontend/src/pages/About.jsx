@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Sparkles
 } from 'lucide-react';
+import { elephantRock, leopardYala, trackerKasun, trackerNuwan, trackerDilantha } from '../assets/images';
 
 export default function About() {
   const milestones = [
@@ -22,21 +23,21 @@ export default function About() {
       role: "Head Wildlife Tracker & Senior Driver",
       exp: "14 Years in Yala",
       desc: "Specialist in leopard territory mapping (Block 1) and bird identification.",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80"
+      image: trackerKasun.src
     },
     {
       name: "Nuwan Bandara",
       role: "Wildlife Photography Guide",
       exp: "9 Years in Yala",
       desc: "Skilled in vehicle positioning for optimal lighting and behavioral animal shots.",
-      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80"
+      image: trackerNuwan.src
     },
     {
       name: "Dilantha Kumara",
       role: "Naturalist & Gate Coordinator",
       exp: "8 Years in Yala",
       desc: "Expert in park regulations, ticketing logistics, and tracking sloth bears.",
-      image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=600&q=80"
+      image: trackerDilantha.src
     }
   ];
 
@@ -48,7 +49,7 @@ export default function About() {
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-20"
           style={{
-            backgroundImage: "url('https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1920&q=80')"
+            backgroundImage: `url('${elephantRock.src}')`
           }}
         ></div>
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -67,8 +68,9 @@ export default function About() {
           <div className="lg:col-span-6 relative">
             <div className="relative rounded-3xl overflow-hidden shadow-xl border border-slate-200">
               <img 
-                src="https://images.unsplash.com/photo-1547970810-dc1eac37d174?auto=format&fit=crop&w=1000&q=80" 
-                alt="Yala Leopard" 
+                src={leopardYala.src}
+                alt={leopardYala.alt}
+                loading="lazy"
                 className="w-full h-[420px] object-cover"
               />
             </div>
@@ -145,8 +147,9 @@ export default function About() {
               <div className="h-60 overflow-hidden">
                 <img 
                   src={member.image} 
-                  alt={member.name} 
-                  className="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"
+                  alt={member.name}
+                  loading="lazy"
+                  className="w-full h-full object-cover object-[center_20%] hover:scale-105 transition-transform duration-500"
                 />
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between">

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { createInquiry } from '../services/api';
+import { yalaLagoonSunset } from '../assets/images';
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
@@ -59,7 +60,7 @@ export default function Contact() {
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-20"
           style={{
-            backgroundImage: "url('https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1920&q=80')"
+            backgroundImage: `url('${yalaLagoonSunset.src}')`
           }}
         ></div>
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center font-poppins">

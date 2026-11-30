@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import ParkFeeModal from '../components/ParkFeeModal';
 import { getPackages } from '../services/api';
+import { leopardMorning, deerWalking, elephantTrack, yalaDusk } from '../assets/images';
 
 export default function Packages() {
   const packageDetails = [
@@ -23,6 +24,7 @@ export default function Packages() {
       price: "25,000",
       gate: "Palatupana (Block 1)",
       popular: true,
+      photo: leopardMorning,
       description: "Optimized for early morning light when Yala's apex predator is actively moving across rocky outcrops and sand tracks.",
       inclusions: [
         "Certified English-speaking wildlife tracker",
@@ -44,6 +46,7 @@ export default function Packages() {
       price: "24,000",
       gate: "Palatupana or Katagamuwa",
       popular: false,
+      photo: deerWalking,
       description: "Ideal for spotting large herds of Sri Lankan elephants congregating near lakes, deer herds, and breathtaking sunset horizons.",
       inclusions: [
         "Certified wildlife tracking driver",
@@ -65,6 +68,7 @@ export default function Packages() {
       price: "45,000",
       gate: "Palatupana (Blocks 1 & 2)",
       popular: false,
+      photo: elephantTrack,
       description: "The complete wildlife pilgrimage exploring deep interior tracks, resting at Patanangala beach during the midday heat.",
       inclusions: [
         "Master tracker dedicated for full 12 hours",
@@ -118,7 +122,7 @@ export default function Packages() {
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-25"
           style={{
-            backgroundImage: "url('https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1920&q=80')"
+            backgroundImage: `url('${yalaDusk.src}')`
           }}
         ></div>
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center font-poppins">
@@ -137,59 +141,72 @@ export default function Packages() {
           {packagesList.map((pkg) => (
             <div 
               key={pkg.id} 
-              className={`bg-card-white rounded-2xl border flex flex-col justify-between transition-all duration-300 ${
-                pkg.popular 
-                  ? 'border-secondary shadow-xl ring-2 ring-secondary/20' 
+              className={`bg-card-white rounded-2xl border overflow-hidden flex flex-col justify-between transition-all duration-300 ${
+                pkg.popular
+                  ? 'border-secondary shadow-xl ring-2 ring-secondary/20'
                   : 'border-slate-200 shadow-sm hover:shadow-md'
               }`}
             >
-              <div className="p-6 sm:p-8">
-                {pkg.popular && (
-                  <span className="bg-secondary text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full inline-block mb-4 font-poppins">
-                    Most Popular Choice
-                  </span>
+              <div>
+                {pkg.photo && (
+                  <div className="h-48 overflow-hidden">
+                    <img
+                      src={pkg.photo.src}
+                      alt={pkg.photo.alt}
+                      loading="lazy"
+                      style={{ objectPosition: pkg.photo.position }}
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
                 )}
+                <div className="p-6 sm:p-8">
+                  {pkg.popular && (
+                    <span className="bg-secondary text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full inline-block mb-4 font-poppins">
+                      Most Popular Choice
+                    </span>
+                  )}
 
-                <h3 className="font-playfair text-xl font-bold text-primary">{pkg.title}</h3>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed font-poppins">{pkg.description}</p>
+                  <h3 className="font-playfair text-xl font-bold text-primary">{pkg.title}</h3>
+                  <p className="text-xs text-slate-600 mt-2 leading-relaxed font-poppins">{pkg.description}</p>
 
-                <div className="my-6 pb-6 border-b border-slate-100 flex items-baseline gap-1">
-                  <span className="text-xs text-slate-500 font-semibold font-poppins">LKR</span>
-                  <span className="font-playfair text-3xl sm:text-4xl font-black text-primary">{pkg.price}</span>
-                  <span className="text-xs text-slate-400 font-medium font-poppins">/ Jeep (Up to 6 Pax)</span>
-                </div>
-
-                <div className="space-y-2 mb-6 text-xs text-slate-600 font-medium font-poppins">
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-secondary flex-shrink-0" />
-                    <span>{pkg.slot} ({pkg.duration})</span>
+                  <div className="my-6 pb-6 border-b border-slate-100 flex items-baseline gap-1">
+                    <span className="text-xs text-slate-500 font-semibold font-poppins">LKR</span>
+                    <span className="font-playfair text-3xl sm:text-4xl font-black text-primary">{pkg.price}</span>
+                    <span className="text-xs text-slate-400 font-medium font-poppins">/ Jeep (Up to 6 Pax)</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                    <span>Gate: {pkg.gate}</span>
+
+                  <div className="space-y-2 mb-6 text-xs text-slate-600 font-medium font-poppins">
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-secondary flex-shrink-0" />
+                      <span>{pkg.slot} ({pkg.duration})</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                      <span>Gate: {pkg.gate}</span>
+                    </div>
                   </div>
-                </div>
 
-                {/* Inclusions */}
-                <div className="space-y-2.5 mb-6 font-poppins">
-                  <p className="text-xs font-bold text-primary uppercase tracking-wider">Included in Drive:</p>
-                  {pkg.inclusions.map((inc, idx) => (
-                    <div key={idx} className="flex items-start gap-2 text-xs text-slate-700">
-                      <Check className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span className="font-poppins">{inc}</span>
-                    </div>
-                  ))}
-                </div>
+                  {/* Inclusions */}
+                  <div className="space-y-2.5 mb-6 font-poppins">
+                    <p className="text-xs font-bold text-primary uppercase tracking-wider">Included in Drive:</p>
+                    {pkg.inclusions.map((inc, idx) => (
+                      <div key={idx} className="flex items-start gap-2 text-xs text-slate-700">
+                        <Check className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                        <span className="font-poppins">{inc}</span>
+                      </div>
+                    ))}
+                  </div>
 
-                {/* Exclusions */}
-                <div className="space-y-2 font-poppins">
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Not Included:</p>
-                  {pkg.exclusions.map((exc, idx) => (
-                    <div key={idx} className="flex items-start gap-2 text-xs text-slate-500">
-                      <X className="w-3.5 h-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
-                      <span className="font-poppins">{exc}</span>
-                    </div>
-                  ))}
+                  {/* Exclusions */}
+                  <div className="space-y-2 font-poppins">
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Not Included:</p>
+                    {pkg.exclusions.map((exc, idx) => (
+                      <div key={idx} className="flex items-start gap-2 text-xs text-slate-500">
+                        <X className="w-3.5 h-3.5 text-slate-400 flex-shrink-0 mt-0.5" />
+                        <span className="font-poppins">{exc}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 

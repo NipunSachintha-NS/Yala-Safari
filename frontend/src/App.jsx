@@ -11,6 +11,7 @@ import About from './pages/About';
 import Packages from './pages/Packages';
 import Contact from './pages/Contact';
 import CustomerPortal from './pages/CustomerPortal';
+import PhotoCredits from './pages/PhotoCredits';
 
 // ERP Suite Pages
 import ErpLogin from './pages/erp/ErpLogin';
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/packages" element={<Packages />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/booking" element={<CustomerPortal />} />
+          <Route path="/photo-credits" element={<PhotoCredits />} />
 
           {/* ERP Operations Suite */}
           <Route path="/erp" element={<Navigate to="/erp/login" replace />} />

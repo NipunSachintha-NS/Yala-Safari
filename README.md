@@ -77,7 +77,7 @@ cd frontend
 npm install
 npm run dev                           # http://localhost:5173
 ```
-Optional: set `VITE_API_BASE_URL` in `frontend/.env` (defaults to `http://127.0.0.1:8000/api`).
+Optional: set `VITE_API_BASE_URL` (defaults to `http://127.0.0.1:8000/api`) and `VITE_AGENT_URL` (defaults to `http://127.0.0.1:8001`) in `frontend/.env`.
 
 ### 3. AI Agent (FastAPI)
 ```sh

@@ -1,8 +1,12 @@
+import logging
 import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from agent import get_safari_response
+
+# Show the agent's warnings and errors (e.g. a failed OpenAI call) in the server console.
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 app = FastAPI(title="Yala Safari AI Assistant API", version="1.0.0")
 

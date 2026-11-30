@@ -11,29 +11,80 @@ import {
   PhoneCall,
   CheckCircle2
 } from 'lucide-react';
+import {
+  heroLeopard,
+  leopardPortrait,
+  elephantHerd,
+  slothBear,
+  peacock,
+  crocodile,
+  spottedDeer,
+  jeepConvoy,
+  jeepHardtop,
+  jeepOpenRoof
+} from '../assets/images';
 
 export default function Home() {
+  const wildlife = [
+    {
+      name: "Sri Lankan Leopard",
+      tag: "Apex Predator",
+      fact: "An endemic subspecies. Yala's Block 1 has one of the highest leopard densities in the world.",
+      photo: leopardPortrait
+    },
+    {
+      name: "Sri Lankan Elephant",
+      tag: "Gentle Giants",
+      fact: "Family herds gather at lakes and waterholes, especially on late-afternoon drives.",
+      photo: elephantHerd
+    },
+    {
+      name: "Sloth Bear",
+      tag: "Rare Sighting",
+      fact: "Shy and elusive. Best chances come in June and July, when the palu trees are fruiting.",
+      photo: slothBear
+    },
+    {
+      name: "Indian Peafowl",
+      tag: "Birdlife",
+      fact: "Seen on almost every drive. Males fan their shimmering trains in a striking courtship display.",
+      photo: peacock
+    },
+    {
+      name: "Mugger Crocodile",
+      tag: "Reptiles",
+      fact: "Basks along the banks of Yala's lakes and lagoons, often within sight of the jeep track.",
+      photo: crocodile
+    },
+    {
+      name: "Spotted Deer",
+      tag: "Grazing Herds",
+      fact: "Large herds roam the open plains, and their alarm calls often give away a hidden leopard.",
+      photo: spottedDeer
+    }
+  ];
+
   const fleet = [
     {
       id: 1,
       title: "Toyota Hilux Safari Spec",
       capacity: "6 Passengers",
       desc: "Elevated cushioned seats with 360-degree photography mounts, USB charging, and cooler box.",
-      image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80"
+      photo: jeepConvoy
     },
     {
       id: 2,
       title: "Land Cruiser Hardtop",
       capacity: "6 Passengers",
       desc: "Designed for rough terrain Block 1 and Block 5 deep wilderness game drives with soft suspension.",
-      image: "https://images.unsplash.com/photo-1519074069444-1ba4ee16e6f0?auto=format&fit=crop&w=800&q=80"
+      photo: jeepHardtop
     },
     {
       id: 3,
       title: "Safari Open-Roof Cruiser",
       capacity: "4-6 Passengers",
       desc: "Full open canvas roof for panoramic wildlife tracking and unobstructed telephoto lens shooting.",
-      image: "https://images.unsplash.com/photo-1541417904950-b855846fe074?auto=format&fit=crop&w=800&q=80"
+      photo: jeepOpenRoof
     }
   ];
 
@@ -71,8 +122,11 @@ export default function Home() {
       <section className="relative min-h-[85vh] flex items-center justify-center text-white px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center z-0 scale-105 transition-transform duration-1000"
+          role="img"
+          aria-label={heroLeopard.alt}
           style={{
-            backgroundImage: "url('https://images.unsplash.com/photo-1547970810-dc1eac37d174?auto=format&fit=crop&w=1920&q=80')"
+            backgroundImage: `url('${heroLeopard.src}')`,
+            backgroundPosition: '72% center'
           }}
         >
           <div className="absolute inset-0 bg-gradient-to-r from-primary/95 via-primary/80 to-transparent"></div>
@@ -166,7 +220,48 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. FLEET SHOWCASE */}
+      {/* 3. WILDLIFE OF YALA */}
+      <section className="py-20 bg-primary text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-12">
+            <div className="max-w-2xl">
+              <span className="text-xs font-black uppercase tracking-widest text-secondary">Wildlife of Yala</span>
+              <h2 className="font-playfair text-3xl sm:text-4xl font-bold mt-2">Who You'll Meet on the Trail</h2>
+              <p className="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
+                From elusive leopards to bathing elephants, no two game drives are alike. These are the residents our trackers find most often.
+              </p>
+            </div>
+            <Link
+              to="/packages"
+              className="text-xs font-bold text-secondary hover:text-white transition-colors flex items-center gap-1 whitespace-nowrap"
+            >
+              <span>Explore Safari Packages</span>
+              <ChevronRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {wildlife.map((animal) => (
+              <figure key={animal.name} className="group relative aspect-4/3 rounded-2xl overflow-hidden bg-[#1b3b26] border border-white/10">
+                <img
+                  src={animal.photo.src}
+                  alt={animal.photo.alt}
+                  loading="lazy"
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/30 to-transparent"></div>
+                <figcaption className="absolute inset-x-0 bottom-0 p-5">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-secondary">{animal.tag}</span>
+                  <h3 className="font-playfair text-lg font-bold text-white mt-0.5">{animal.name}</h3>
+                  <p className="text-xs text-slate-200 mt-1 leading-relaxed">{animal.fact}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. FLEET SHOWCASE */}
       <section className="py-20 bg-slate-100 border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-12">
@@ -181,9 +276,10 @@ export default function Home() {
             {fleet.map((item) => (
               <div key={item.id} className="bg-card-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col">
                 <div className="h-48 overflow-hidden relative">
-                  <img 
-                    src={item.image} 
-                    alt={item.title} 
+                  <img
+                    src={item.photo.src}
+                    alt={item.photo.alt}
+                    loading="lazy"
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   />
                 </div>
@@ -214,7 +310,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. REVIEWS */}
+      {/* 5. REVIEWS */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-xl mx-auto mb-16">
           <span className="text-xs font-black uppercase tracking-widest text-secondary">Testimonials</span>

@@ -3,19 +3,29 @@ import { getPackages, createBooking } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { Clock, MapPin, CheckCircle, ShieldAlert, ChevronRight, CalendarCheck } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { jeepTrackView, leopardMorning, deerWalking, elephantTrack } from '../assets/images';
+
+// Thumbnail for each package, keyed by its time slot (the same values the API and fallback use).
+const PACKAGE_PHOTOS = {
+  Morning: leopardMorning,
+  Afternoon: deerWalking,
+  Full_Day: elephantTrack,
+};
 
 export default function CustomerPortal() {
   const { addToast } = useToast();
+  const [searchParams] = useSearchParams();
   const [packages, setPackages] = useState([]);
-  const [formData, setFormData] = useState({
-    safari_package_id: '',
+  // The AI assistant's booking card links here with ?package_id=&guests=&date= to pre-fill the form.
+  const [formData, setFormData] = useState(() => ({
+    safari_package_id: Number(searchParams.get('package_id')) || '',
     customer_name: '',
     customer_phone: '',
     customer_email: '',
-    safari_date: '',
-    guest_count: 2,
+    safari_date: searchParams.get('date') || '',
+    guest_count: Number(searchParams.get('guests')) || 2,
     pickup_location: '',
-  });
+  }));
   const [confirmed, setConfirmed] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -35,7 +45,8 @@ export default function CustomerPortal() {
       .then((res) => {
         setPackages(res.data.data);
         if (res.data.data.length > 0) {
-          setFormData((prev) => ({ ...prev, safari_package_id: res.data.data[0].id }));
+          // Keep a package chosen via the URL; otherwise default to the first one.
+          setFormData((prev) => ({ ...prev, safari_package_id: prev.safari_package_id || res.data.data[0].id }));
         }
       })
       .catch(() => {
@@ -44,7 +55,7 @@ export default function CustomerPortal() {
           { id: 2, name: 'Afternoon Elephant & Sunset Safari', time_slot: 'Afternoon', duration_hours: 3.5, base_price: 24000 },
           { id: 3, name: 'Full-Day Deep Wilderness Expedition', time_slot: 'Full_Day', duration_hours: 12, base_price: 45000 }
         ]);
-        setFormData((prev) => ({ ...prev, safari_package_id: 1 }));
+        setFormData((prev) => ({ ...prev, safari_package_id: prev.safari_package_id || 1 }));
       });
   }, []);
 
@@ -80,25 +91,6 @@ export default function CustomerPortal() {
     }
   };
 
-// Inside CustomerPortal component:
-const [searchParams] = useSearchParams();
-
-useEffect(() => {
-  const urlPkgId = searchParams.get('package_id');
-  const urlGuests = searchParams.get('guests');
-  const urlDate = searchParams.get('date');
-
-  if (urlPkgId) {
-    setSelectedPackageId(Number(urlPkgId));
-  }
-  if (urlGuests) {
-    setFormData((prev) => ({ ...prev, guest_count: Number(urlGuests) }));
-  }
-  if (urlDate) {
-    setFormData((prev) => ({ ...prev, safari_date: urlDate }));
-  }
-}, [searchParams]);
-
   return (
     <div className="bg-[#f8fafc] text-primary flex flex-col min-h-screen font-poppins">
       {/* 1. Header Banner */}
@@ -106,7 +98,7 @@ useEffect(() => {
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-25"
           style={{
-            backgroundImage: "url('https://images.unsplash.com/photo-1547970810-dc1eac37d174?auto=format&fit=crop&w=1920&q=80')"
+            backgroundImage: `url('${jeepTrackView.src}')`
           }}
         ></div>
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -142,8 +134,16 @@ useEffect(() => {
                       : 'bg-card-white border-slate-200 hover:border-slate-300 shadow-sm'
                   }`}
                 >
-                  <div className="flex justify-between items-start">
-                    <div>
+                  <div className="flex items-start gap-4">
+                    {PACKAGE_PHOTOS[pkg.time_slot] && (
+                      <img
+                        src={PACKAGE_PHOTOS[pkg.time_slot].src}
+                        alt={PACKAGE_PHOTOS[pkg.time_slot].alt}
+                        loading="lazy"
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover flex-shrink-0"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0">
                       <h3 className="font-playfair text-base font-bold text-primary">{pkg.name}</h3>
                       <div className="flex items-center space-x-4 mt-2 text-xs text-slate-500 font-poppins">
                         <span className="flex items-center space-x-1.5">

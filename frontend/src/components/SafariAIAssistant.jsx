@@ -12,6 +12,9 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 
+// Base URL of the FastAPI agent; set VITE_AGENT_URL in frontend/.env for other environments.
+const AGENT_URL = import.meta.env.VITE_AGENT_URL || 'http://127.0.0.1:8001';
+
 export default function SafariAIAssistant() {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
@@ -44,7 +47,7 @@ export default function SafariAIAssistant() {
     setLoading(true);
 
     try {
-      const res = await axios.post('http://127.0.0.1:8001/api/chat', {
+      const res = await axios.post(`${AGENT_URL}/api/chat`, {
         messages: updatedMessages.map(m => ({ role: m.role, content: m.content })),
       });
 
@@ -61,7 +64,7 @@ export default function SafariAIAssistant() {
         ...prev,
         { 
           role: 'assistant', 
-          content: 'I am ready to help book your drive! Tell me which package, number of guests, and target date.',
+          content: 'Sorry, the safari assistant is offline right now. Please try again shortly, use the Book Now page, or message us on WhatsApp.',
           action: null 
         },
       ]);
@@ -86,11 +89,11 @@ export default function SafariAIAssistant() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group relative flex items-center gap-2 bg-primary hover:bg-[#1b3b26] text-white px-4 py-3 rounded-full shadow-2xl transition-all duration-300 hover:scale-105 border border-[#2d5e3f]"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-secondary border border-[#2d5e3f] shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-[#1b3b26] hover:shadow-2xl focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2"
           aria-label="Open Safari AI Assistant"
+          title="Chat with our Safari AI Guide"
         >
-          <Bot className="w-5 h-5 text-secondary" />
-          <span className="text-xs font-bold tracking-wide hidden sm:inline">Safari AI Guide</span>
+          <Bot className="h-7 w-7" />
         </button>
       )}
 
