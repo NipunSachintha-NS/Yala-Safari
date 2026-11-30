@@ -31,6 +31,7 @@ import {
   getPackages 
 } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import { leopardAvatar } from '../../assets/images';
 import {
   assignVehicle,
   getFleet,
@@ -371,8 +372,8 @@ export default function ErpDashboard() {
           {/* Brand Logo Header */}
           <div className="p-5 flex items-center gap-3 border-b border-slate-100">
             <img
-              src="https://images.unsplash.com/photo-1575550959106-5a7defe28b56?auto=format&fit=crop&w=120&q=80"
-              alt="Yala Leopard"
+              src={leopardAvatar.src}
+              alt={leopardAvatar.alt}
               className="w-10 h-10 rounded-xl object-cover shadow-sm flex-shrink-0"
             />
             {sidebarOpen && (

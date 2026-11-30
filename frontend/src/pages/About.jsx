@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Sparkles
 } from 'lucide-react';
+import { elephantRock, leopardYala } from '../assets/images';
 
 export default function About() {
   const milestones = [
@@ -48,7 +49,7 @@ export default function About() {
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-20"
           style={{
-            backgroundImage: "url('https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1920&q=80')"
+            backgroundImage: `url('${elephantRock.src}')`
           }}
         ></div>
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -67,8 +68,9 @@ export default function About() {
           <div className="lg:col-span-6 relative">
             <div className="relative rounded-3xl overflow-hidden shadow-xl border border-slate-200">
               <img 
-                src="https://images.unsplash.com/photo-1547970810-dc1eac37d174?auto=format&fit=crop&w=1000&q=80" 
-                alt="Yala Leopard" 
+                src={leopardYala.src}
+                alt={leopardYala.alt}
+                loading="lazy"
                 className="w-full h-[420px] object-cover"
               />
             </div>

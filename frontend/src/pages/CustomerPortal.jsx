@@ -3,6 +3,14 @@ import { getPackages, createBooking } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { Clock, MapPin, CheckCircle, ShieldAlert, ChevronRight, CalendarCheck } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { jeepTrackView, leopardMorning, deerWalking, elephantTrack } from '../assets/images';
+
+// Thumbnail for each package, keyed by its time slot (the same values the API and fallback use).
+const PACKAGE_PHOTOS = {
+  Morning: leopardMorning,
+  Afternoon: deerWalking,
+  Full_Day: elephantTrack,
+};
 
 export default function CustomerPortal() {
   const { addToast } = useToast();
@@ -106,7 +114,7 @@ useEffect(() => {
         <div 
           className="absolute inset-0 bg-cover bg-center opacity-25"
           style={{
-            backgroundImage: "url('https://images.unsplash.com/photo-1547970810-dc1eac37d174?auto=format&fit=crop&w=1920&q=80')"
+            backgroundImage: `url('${jeepTrackView.src}')`
           }}
         ></div>
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -142,8 +150,16 @@ useEffect(() => {
                       : 'bg-card-white border-slate-200 hover:border-slate-300 shadow-sm'
                   }`}
                 >
-                  <div className="flex justify-between items-start">
-                    <div>
+                  <div className="flex items-start gap-4">
+                    {PACKAGE_PHOTOS[pkg.time_slot] && (
+                      <img
+                        src={PACKAGE_PHOTOS[pkg.time_slot].src}
+                        alt={PACKAGE_PHOTOS[pkg.time_slot].alt}
+                        loading="lazy"
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover flex-shrink-0"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0">
                       <h3 className="font-playfair text-base font-bold text-primary">{pkg.name}</h3>
                       <div className="flex items-center space-x-4 mt-2 text-xs text-slate-500 font-poppins">
                         <span className="flex items-center space-x-1.5">
