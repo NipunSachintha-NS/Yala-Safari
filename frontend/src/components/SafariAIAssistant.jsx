@@ -12,6 +12,9 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 
+// Base URL of the FastAPI agent; set VITE_AGENT_URL in frontend/.env for other environments.
+const AGENT_URL = import.meta.env.VITE_AGENT_URL || 'http://127.0.0.1:8001';
+
 export default function SafariAIAssistant() {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
@@ -44,7 +47,7 @@ export default function SafariAIAssistant() {
     setLoading(true);
 
     try {
-      const res = await axios.post('http://127.0.0.1:8001/api/chat', {
+      const res = await axios.post(`${AGENT_URL}/api/chat`, {
         messages: updatedMessages.map(m => ({ role: m.role, content: m.content })),
       });
 
@@ -61,7 +64,7 @@ export default function SafariAIAssistant() {
         ...prev,
         { 
           role: 'assistant', 
-          content: 'I am ready to help book your drive! Tell me which package, number of guests, and target date.',
+          content: 'Sorry, the safari assistant is offline right now. Please try again shortly, use the Book Now page, or message us on WhatsApp.',
           action: null 
         },
       ]);
