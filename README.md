@@ -3,14 +3,6 @@
 ## 📌 Overview
 **Yala Safari** is a full-stack web platform for a jeep-safari operator at Yala National Park, Sri Lanka. Guests can browse safari packages, book a jeep online, and chat with an AI naturalist guide. The owner gets a private **ERP dashboard** to manage bookings, the jeep fleet, customer inquiries, and package pricing.
 
-The repository is a monorepo with three independently deployable services:
-
-| Folder | Service | Default URL |
-|--------|---------|-------------|
-| [frontend/](frontend) | React web app (guest portal + ERP suite) | http://localhost:5173 |
-| [backend/](backend) | Laravel REST API | http://127.0.0.1:8000 |
-| [Agent/](Agent) | FastAPI + LangChain AI assistant | http://127.0.0.1:8001 |
-
 ## 🛠️ Features
 - 🏞️ **Safari Packages** - Morning Leopard Hunt, Afternoon Elephant & Sunset, and Full-Day Deep Wilderness safaris with live pricing.
 - 📅 **Online Booking** - Guests reserve a jeep and receive a unique reference (e.g. `LYS-2026-AB12C`).
@@ -30,27 +22,6 @@ The repository is a monorepo with three independently deployable services:
 - **Authentication:** Sanctum token auth
 - **CI:** GitHub Actions
 
-## 🗂️ Project Structure
-```
-Yala-Safari/
-├── .github/workflows/ci.yml      # Path-filtered CI (frontend, backend, agent)
-├── Agent/
-│   ├── main.py                   # FastAPI app (/health, /api/chat)
-│   ├── agent.py                  # Prompting, live package fetch, intent extraction
-│   └── requirements.txt
-├── backend/
-│   ├── app/Http/Controllers/Api  # Booking, Package, Inquiry, OwnerAuth, OwnerOperations
-│   ├── app/Models                # User, SafariPackage, Jeep, Booking, Inquiry
-│   ├── database/                 # Migrations & seeders
-│   └── routes/api.php
-└── frontend/
-    └── src/
-        ├── pages/                # Home, About, Packages, Contact, CustomerPortal
-        ├── pages/erp/            # ErpLogin, ErpDashboard
-        ├── components/           # Navbar, Footer, SafariAIAssistant, WhatsAppButton, ...
-        └── services/api.js       # Axios client
-```
-
 ## 🚀 Installation
 Prerequisites: **PHP 8.3+**, **Composer**, **Node.js 20+**, **Python 3.11+**.
 
@@ -60,7 +31,7 @@ git clone <your-repo-url>
 cd Yala-Safari
 ```
 
-### 1. Backend (Laravel)
+### 1. Backend 
 ```sh
 cd backend
 composer install
@@ -71,7 +42,7 @@ php artisan migrate --seed            # Creates tables, admin user, packages, sa
 php artisan serve                     # http://127.0.0.1:8000
 ```
 
-### 2. Frontend (React)
+### 2. Frontend
 ```sh
 cd frontend
 npm install
@@ -79,7 +50,7 @@ npm run dev                           # http://localhost:5173
 ```
 Optional: set `VITE_API_BASE_URL` (defaults to `http://127.0.0.1:8000/api`) and `VITE_AGENT_URL` (defaults to `http://127.0.0.1:8001`) in `frontend/.env`.
 
-### 3. AI Agent (FastAPI)
+### 3. AI Agent 
 ```sh
 cd Agent
 python -m venv venv
